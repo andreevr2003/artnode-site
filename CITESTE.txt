@@ -1,6 +1,6 @@
 ARTNODE — PUBLICARE PRIN GITHUB + CLOUDFLARE PAGES
 
-STRUCTURA
+STRUCTURAS
 - index.html și config.js: site-ul public
 - functions/api/order.js: endpoint securizat pentru trimiterea comenzilor
 - wrangler.toml: configurarea Cloudflare Pages
