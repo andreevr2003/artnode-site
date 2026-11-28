@@ -1,3 +1,8 @@
 name = "artnode-site"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-28"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "artnode-db"
+database_id = "863457c8-b2a9-4032-b60d-5427b1469f68"
