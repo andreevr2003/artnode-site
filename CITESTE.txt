@@ -5,7 +5,7 @@ STRUCTURA
 - functions/api/order.js: endpoint securizat pentru trimiterea comenzilor
 - wrangler.toml: configurarea Cloudflare Pages
 
-IMPORTANT DESPRE EMAIL
+IMPORTANT DESPRE EMAILe
 Comenzile sunt trimise prin Resend către adresa pe care o setezi în variabila privată ORDER_TO din Cloudflare Pages.
 Setează ORDER_TO la andreevr2003@gmail.com direct în Cloudflare; astfel adresa nu este publicată în repository. Cheia API NU se pune în config.js și NU se urcă în GitHub.
 
