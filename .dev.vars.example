@@ -1,0 +1,5 @@
+# Copiază acest fișier ca .dev.vars pentru testare locală.
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxx
+ORDER_TO=adresa-ta@gmail.com
+# În producție folosește o adresă expeditor verificată în Resend.
+ORDER_FROM=ArtNode <comenzi@domeniul-tau.md>

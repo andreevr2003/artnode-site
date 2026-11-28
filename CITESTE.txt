@@ -1,0 +1,40 @@
+ARTNODE — PUBLICARE PRIN GITHUB + CLOUDFLARE PAGES
+
+STRUCTURA
+- index.html și config.js: site-ul public
+- functions/api/order.js: endpoint securizat pentru trimiterea comenzilor
+- wrangler.toml: configurarea Cloudflare Pages
+
+IMPORTANT DESPRE EMAIL
+Comenzile sunt trimise prin Resend către adresa pe care o setezi în variabila privată ORDER_TO din Cloudflare Pages.
+Setează ORDER_TO la andreevr2003@gmail.com direct în Cloudflare; astfel adresa nu este publicată în repository. Cheia API NU se pune în config.js și NU se urcă în GitHub.
+
+PAȘII DE PUBLICARE
+1. Creează un repository GitHub numit artnode-site.
+2. Încarcă toate fișierele și folderele din acest proiect în rădăcina repository-ului.
+3. În Cloudflare: Workers & Pages → Create → Pages → Connect to Git.
+4. Selectează repository-ul artnode-site.
+5. Framework preset: None. Build command: lasă gol. Build output directory: / (rădăcina proiectului). Dacă interfața cere un director, folosește ".".
+6. În setările proiectului Cloudflare → Settings → Variables and Secrets, adaugă:
+   RESEND_API_KEY = cheia API din contul Resend (secret)
+   ORDER_TO = andreevr2003@gmail.com
+   ORDER_FROM = ArtNode <adresa-expeditor-verificata@domeniul-tau.md>
+7. În Resend adaugă și verifică domeniul expeditorului. Nu folosi adresa Gmail a destinatarului ca expeditor; expeditorul trebuie să fie pe un domeniu verificat.
+8. După adăugarea variabilelor, fă un nou deploy.
+9. Testează o comandă reală cu date de test înainte de lansare.
+
+DEZVOLTARE LOCALĂ (opțional)
+- Instalează Node.js LTS.
+- Instalează Wrangler: npm install -g wrangler
+- Copiază .dev.vars.example în .dev.vars și completează cheia Resend.
+- Rulează: wrangler pages dev .
+
+PLĂȚI
+În acest pachet sunt pregătite opțiunile numerar la livrare și transfer bancar.
+Opțiunea card este marcată „în curând”; nu încasează bani până când nu integrăm și testăm un procesator de plăți (de exemplu maib e-commerce).
+
+NOTE
+- Comenzile sunt trimise prin email; acest pachet nu include încă o bază de date sau un panou de administrare.
+- Imaginile generate sunt atașate emailului. Endpointul limitează corpul cererii la 8 MB.
+- Înainte de lansare, completează datele de contact, termenul și condițiile comerciale în config.js și paginile juridice.
+- Ascunde sau protejează ruta #atelier înainte de publicarea instrucțiunilor interne; în versiunea actuală ea NU este protejată cu parolă.
