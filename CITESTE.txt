@@ -5,7 +5,7 @@ STRUCTURA
 - functions/api/order.js: endpoint securizat pentru trimiterea comenzilor
 - wrangler.toml: configurarea Cloudflare Pages
 
-IMPORTANT DESPRE EMAILe
+IMPORTANT DESPRE EMAIL
 Comenzile sunt trimise prin Resend către adresa pe care o setezi în variabila privată ORDER_TO din Cloudflare Pages.
 Setează ORDER_TO la andreevr2003@gmail.com direct în Cloudflare; astfel adresa nu este publicată în repository. Cheia API NU se pune în config.js și NU se urcă în GitHub.
 
@@ -52,3 +52,13 @@ NOTE
 5. Fiecare comandă ajunge pe email cu imaginea ȘI fișierul artnode-<ID>-pasi-N.txt, și se salvează în admin (status, plătit/neplătit).
 6. MIA: completează miaTelefon / miaIban / miaBeneficiar în config.js. Clientul vede suma și referința comenzii după ce trimite comanda;
    tu marchezi „Plătită” în admin după ce vezi banii. Pentru plată automată, vezi explicațiile (maib e-commerce MIA).
+
+=== ACTUALIZARE 2: EMAIL CLIENT, GALERIE, ORDINE AUTOMATĂ ===
+1. Bază de date EXISTENTĂ: în D1 -> artnode-db -> Console rulează o singură dată conținutul din migrare-2.sql
+   (adaugă coloana email și tabelul galerie). Pentru o bază nouă folosești schema.sql.
+2. Clienții introduc emailul în formular; primesc confirmare la comandă și un email la fiecare schimbare de status din /admin
+   (Confirmată, În lucru, Gata, Livrată, Anulată) și când marchezi „Plătită”. Poți debifa „Anunță clientul pe email” per acțiune.
+   Opțional, variabila REPLY_TO (ex: contact@artnode.shop) = adresa la care ajung răspunsurile clienților.
+3. Galerie: în /admin -> fila „Galerie” încarci fotografii; apar pe site în secțiunea „Galerie”.
+4. Generator: opțiunea „Ordine automată a culorilor” (implicit pornită) alege singură ordinea cea mai potrivită pentru fiecare poză,
+   cu o singură schimbare între ațe.

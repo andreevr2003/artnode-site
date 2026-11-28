@@ -1,3 +1,5 @@
+import { esc as escapeHtml, isEmail, mailReady, sendMail, confirmationMail } from "../_lib/mail.js";
+
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_GUIDE_CHARS = 600000;
 
@@ -8,12 +10,6 @@ function json(data, status = 200) {
   });
 }
 
-function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[c]);
-}
-
 function textToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -22,7 +18,7 @@ function textToBase64(str) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const emailReady = !!(env.RESEND_API_KEY && env.ORDER_TO && env.ORDER_FROM);
+  const emailReady = mailReady(env) && !!env.ORDER_TO;
   if (!emailReady && !env.DB) return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
 
   const contentType = request.headers.get("content-type") || "";
@@ -38,6 +34,7 @@ export async function onRequestPost({ request, env }) {
   const customer = data?.customer;
   const items = data?.items;
   const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  if (!isEmail(customer?.email)) return json({ error: "Introdu o adresă de email validă." }, 400);
   if (!str(customer?.name, 200) || !str(customer?.phone, 60) || !str(customer?.address, 500) || !Array.isArray(items) || items.length < 1 || items.length > 5) {
     return json({ error: "Completează numele, telefonul, adresa și verifică produsele din coș." }, 400);
   }
@@ -66,21 +63,34 @@ export async function onRequestPost({ request, env }) {
   // 1) Salvăm comanda în baza de date (dacă e conectată), ca să nu se piardă.
   let saved = false;
   if (env.DB) {
-    try {
-      const stmts = [
-        env.DB.prepare(
-          "INSERT INTO orders (id, created_at, status, paid, name, phone, address, payment, note, total) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?)"
-        ).bind(orderId, new Date().toISOString(), customer.name, customer.phone, customer.address, payment, note, Math.round(total)),
-        ...items.map((it, idx) =>
+    const insertItems = () =>
+        items.map((it, idx) =>
           env.DB.prepare(
             "INSERT INTO order_items (order_id, idx, summary, quantity, unit_price, mono, image, guide) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
           ).bind(orderId, idx, it.summary, it.quantity, Math.round(Number(it.unitPrice)), it.mono ? 1 : 0, it.image, it.guide || "")
-        ),
-      ];
-      await env.DB.batch(stmts);
+        );
+    const createdAt = new Date().toISOString();
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO orders (id, created_at, status, paid, name, phone, email, address, payment, note, total) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?, ?)"
+        ).bind(orderId, createdAt, customer.name, customer.phone, customer.email, customer.address, payment, note, Math.round(total)),
+        ...insertItems(),
+      ]);
       saved = true;
     } catch (e) {
-      console.error("D1 insert failed", e?.message);
+      console.error("D1 insert (cu email) a eșuat:", e?.message);
+      try { // baza nu a fost migrată încă (lipsește coloana email): salvăm fără ea
+        await env.DB.batch([
+          env.DB.prepare(
+            "INSERT INTO orders (id, created_at, status, paid, name, phone, address, payment, note, total) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?)"
+          ).bind(orderId, createdAt, customer.name, customer.phone, customer.address, payment, note, Math.round(total)),
+          ...insertItems(),
+        ]);
+        saved = true;
+      } catch (e2) {
+        console.error("D1 insert failed", e2?.message);
+      }
     }
   }
 
@@ -109,6 +119,7 @@ export async function onRequestPost({ request, env }) {
         <h2>Date client</h2>
         <p><b>Nume:</b> ${escapeHtml(customer.name)}</p>
         <p><b>Telefon:</b> ${escapeHtml(customer.phone)}</p>
+        <p><b>Email:</b> ${escapeHtml(customer.email)}</p>
         <p><b>Adresă:</b> ${escapeHtml(customer.address)}</p>
         <p><b>Plată:</b> ${escapeHtml(payment)}</p>
         ${note ? `<p><b>Observații:</b> ${escapeHtml(note)}</p>` : ""}
@@ -116,23 +127,14 @@ export async function onRequestPost({ request, env }) {
         <h2>Total: ${escapeHtml(Math.round(total))} MDL</h2>
         ${saved ? `<p><a href="${escapeHtml(adminUrl)}">Deschide panoul de administrare</a></p>` : ""}
       </div>`;
-    try {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: env.ORDER_FROM,
-          to: [env.ORDER_TO],
-          subject: `Comandă nouă ArtNode #${orderId}`,
-          html,
-          attachments,
-        }),
-      });
-      emailed = r.ok;
-      if (!r.ok) console.error("Resend error", r.status, (await r.text()).slice(0, 300));
-    } catch (e) {
-      console.error("Resend fetch failed", e?.message);
-    }
+    const [ownerOk] = await Promise.all([
+      sendMail(env, { to: env.ORDER_TO, subject: `Comandă nouă ArtNode #${orderId}`, html, attachments, replyTo: customer.email }),
+      (() => {
+        const m = confirmationMail({ id: orderId, name: customer.name, total: Math.round(total), payment }, new URL(request.url).origin);
+        return sendMail(env, { to: customer.email, subject: m.subject, html: m.html, replyTo: env.REPLY_TO });
+      })(),
+    ]);
+    emailed = ownerOk;
     if (saved && env.DB) {
       try { await env.DB.prepare("UPDATE orders SET email_sent = ? WHERE id = ?").bind(emailed ? 1 : 0, orderId).run(); } catch {}
     }

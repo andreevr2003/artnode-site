@@ -51,6 +51,15 @@ input[type=password],input[type=search],select{width:100%;padding:10px;border:1p
 .item .row{display:flex;gap:8px;flex-wrap:wrap}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:560px){.item{grid-template-columns:1fr}.item img{width:100px;height:100px}}
+
+.views{display:flex;gap:8px;margin-bottom:12px}
+.views button{background:var(--panel);color:var(--fg);border:1px solid var(--line)}.views button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.gal figcaption{font-size:13px;overflow-wrap:anywhere;min-height:1.2em}
+.gal button{padding:6px 10px;font-size:13px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}.chk input{width:18px;height:18px;accent-color:var(--accent)}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--on);padding:10px 16px;border-radius:8px;font-weight:700;z-index:9;max-width:90vw}
 </style>
 </head>
 <body>
@@ -64,6 +73,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
 </form>
 
 <div id="app" hidden>
+  <div class="views"><button type="button" id="vOrders" aria-pressed="true">Comenzi</button><button type="button" id="vGallery" aria-pressed="false">Galerie</button></div>
+  <div id="ordersView">
   <div class="top">
     <h1>Comenzi</h1>
     <div class="row"><button class="alt" id="refresh" type="button">Reîncarcă</button><button class="alt" id="logout" type="button">Ieșire</button></div>
@@ -72,7 +83,21 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
   <input id="q" type="search" placeholder="Caută după nume, telefon sau număr comandă">
   <p class="muted" id="info" style="margin-top:8px"></p>
   <div id="list"></div>
+  </div>
+  <div id="galleryView" hidden>
+    <div class="top"><h1>Galerie</h1></div>
+    <div class="card">
+      <p class="muted" style="margin-bottom:8px">Încarcă fotografii cu lucrările făcute. Apar pe site în secțiunea „Galerie”. Pozele sunt micșorate automat.</p>
+      <label for="gTitle" class="muted" style="display:block;font-weight:700">Descriere (opțional, pentru toate pozele alese acum)</label>
+      <input id="gTitle" type="search" maxlength="120" placeholder="ex: Portret color, 61 cm" style="margin-bottom:10px">
+      <input id="gFiles" type="file" accept="image/*" multiple hidden>
+      <button type="button" id="gPick">Alege fotografii</button>
+      <span class="muted" id="gInfo" style="margin-left:8px"></span>
+    </div>
+    <div class="gal" id="gList"></div>
+  </div>
 </div>
+<div id="msg" role="status" hidden></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -140,8 +165,9 @@ async function fill(o,body){
     body.innerHTML=`<div class="ctrl">
       <div><label>Status</label><select data-k="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===ord.status?'selected':''}>${v}</option>`).join('')}</select></div>
       <div><label>Plată</label><select data-k="paid"><option value="0" ${ord.paid?'':'selected'}>Neplătită</option><option value="1" ${ord.paid?'selected':''}>Plătită</option></select></div>
+      <label class="chk"><input type="checkbox" id="notify" ${ord.email?'checked':'disabled'}> Anunță clientul pe email</label>
       <a class="alt" href="tel:${esc(ord.phone.replace(/\s/g,''))}">Sună</a></div>
-      <dl><dt>Client</dt><dd>${esc(ord.name)}</dd><dt>Telefon</dt><dd>${esc(ord.phone)}</dd><dt>Adresă</dt><dd>${esc(ord.address)}</dd>
+      <dl><dt>Client</dt><dd>${esc(ord.name)}</dd><dt>Telefon</dt><dd>${esc(ord.phone)}</dd><dt>Email</dt><dd>${ord.email?`<a href="mailto:${esc(ord.email)}">${esc(ord.email)}</a>`:'<span class="muted">nu a fost introdus</span>'}</dd><dt>Adresă</dt><dd>${esc(ord.address)}</dd>
       <dt>Plată aleasă</dt><dd>${esc(ord.payment||'')}</dd>${ord.note?`<dt>Observații</dt><dd>${esc(ord.note)}</dd>`:''}
       <dt>Email trimis</dt><dd>${ord.email_sent?'da':'nu'}</dd></dl>
       ${d.items.map(it=>`<div class="item"><img loading="lazy" alt="Portret ${it.idx+1}" src="/api/admin/order?id=${o.id}&item=${it.idx}&file=image">
@@ -152,10 +178,41 @@ async function fill(o,body){
         </div></div></div>`).join('')}`;
     body.querySelectorAll('select').forEach(sel=>sel.onchange=async()=>{
       const k=sel.dataset.k,v=k==='paid'?Number(sel.value):sel.value;sel.disabled=true;
-      try{await post('/api/admin/orders',{id:o.id,[k]:v});o[k]=v;ord[k]=v;render()}
+      try{const notify=body.querySelector('#notify')?.checked!==false;
+        const r=await post('/api/admin/orders',{id:o.id,[k]:v,notify});o[k]=v;ord[k]=v;
+        if(r.emailed===true)toast('Salvat. Email trimis clientului.');else if(r.emailed===false)toast('Salvat, dar emailul către client nu s-a trimis.');else toast('Salvat.');render()}
       catch(e){alert(e.message);sel.disabled=false}});
   }catch(e){if(e.message!=='auth')body.textContent=e.message}
 }
+
+function toast(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(m.t);m.t=setTimeout(()=>m.hidden=true,3000)}
+
+// ---- vizualizări: Comenzi / Galerie
+function view(v){const g=v==='gallery';$('ordersView').hidden=g;$('galleryView').hidden=!g;
+  $('vOrders').setAttribute('aria-pressed',!g);$('vGallery').setAttribute('aria-pressed',g);if(g)loadGallery()}
+$('vOrders').onclick=()=>view('orders');$('vGallery').onclick=()=>view('gallery');
+
+// ---- galerie
+async function loadGallery(){
+  try{const d=await api('/api/admin/gallery');
+    $('gList').replaceChildren(...d.items.map(it=>{const f=document.createElement('figure');
+      f.innerHTML=`<img loading="lazy" alt="${esc(it.title||'Lucrare')}" src="/api/gallery/image?id=${it.id}"><figcaption>${esc(it.title||'')}</figcaption>`;
+      const b=document.createElement('button');b.className='alt';b.type='button';b.textContent='Șterge';
+      b.onclick=async()=>{if(!confirm('Ștergi această fotografie din galerie?'))return;
+        try{await post('/api/admin/gallery',{action:'delete',id:it.id});loadGallery()}catch(e){alert(e.message)}};
+      f.append(b);return f}));
+    $('gInfo').textContent=d.items.length+' fotografii în galerie.'}
+  catch(e){if(e.message!=='auth')$('gInfo').textContent=e.message}
+}
+function shrink(file,max=1400){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Nu pot citi '+file.name))};im.src=u})}
+$('gPick').onclick=()=>$('gFiles').click();
+$('gFiles').onchange=async()=>{const files=[...$('gFiles').files];if(!files.length)return;$('gPick').disabled=true;let ok=0;
+  for(const [i,f] of files.entries()){$('gInfo').textContent=`Se încarcă ${i+1}/${files.length}…`;
+    try{await post('/api/admin/gallery',{title:$('gTitle').value,image:await shrink(f)});ok++}catch(e){alert(f.name+': '+e.message)}}
+  $('gFiles').value='';$('gPick').disabled=false;toast(ok+' fotografii adăugate.');loadGallery()};
 load();
 </script>
 </body>

@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS orders (
   paid INTEGER NOT NULL DEFAULT 0,
   name TEXT NOT NULL,
   phone TEXT NOT NULL,
+  email TEXT,
   address TEXT NOT NULL,
   payment TEXT,
   note TEXT,
@@ -26,6 +27,12 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS login_attempts (
   ip TEXT NOT NULL,
   ts INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gallery (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  title TEXT,
+  image TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_login_ip ON login_attempts (ip);
