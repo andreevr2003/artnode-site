@@ -268,7 +268,7 @@ m.setAttribute('aria-label','Mută ața '+(i+1)+(d<0?' mai devreme':' mai târzi
 m.onclick=()=>{[palette[i],palette[i+d]]=[palette[i+d],palette[i]];showColors();queue()};nav.append(m)}
 const num=document.createElement('span');num.textContent=i+1;box.append(num,e);if(palette.length>1&&!($('once').checked&&$('auto').checked))box.append(nav);return box}));
 $('once').parentElement.hidden=$('onceHint').hidden=palette.length<2;$('autoRow').hidden=palette.length<2||!$('once').checked;
-$('onceHint').textContent=!$('once').checked?'Culorile alternează: imagine mai fidelă, dar multe schimbări de ață.':$('auto').checked?'O singură schimbare între ațe. Ordinea culorilor se alege automat, cea mai potrivită pentru poza ta.':'Culorile se țes în ordinea 1, 2, 3… Schimbă ordinea cu săgețile.'}
+$('onceHint').textContent=!$('once').checked?'Fiecare culoare se reia de cel mult 3 ori (maxim 3 treceri pe culoare): imagine mai fidelă, cu puține schimbări de ață.':$('auto').checked?'O singură schimbare între ațe. Ordinea culorilor se alege automat, cea mai potrivită pentru poza ta.':'Culorile se țes în ordinea 1, 2, 3… Schimbă ordinea cu săgețile.'}
 
 function lineCache(N){const P=[...Array(N)].map((_,i)=>{const a=i/N*2*Math.PI-Math.PI/2,r=G/2-1.5;return[G/2+r*Math.cos(a),G/2+r*Math.sin(a)]}),m=new Map();
 return{P,get(a,b){const k=a<b?a*N+b:b*N+a;let l=m.get(k);if(!l){const[p,q]=[P[Math.min(a,b)],P[Math.max(a,b)]],n=Math.ceil(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1])));
@@ -282,7 +282,7 @@ const alpha=Math.min(.4,.25/(D/G)),cols=palette.map((h,i)=>({h,c:rgb(h),v:ycc(..
 bx.globalAlpha=1;bx.fillStyle='#fff';bx.fillRect(0,0,B,B);bx.fillStyle='#667';
 for(const p of L.P){bx.beginPath();bx.arc(p[0]*B/G,p[1]*B/G,2.6,0,7);bx.fill()}
 const once=$('once').checked,palN=cols.length;
-let steps=[],total=0,block=null,left=0,q=0,quota=null,fullQuota=null,planned=MAX,phase=once?'plan':'final',seq=cols.map((_,i)=>i),cands=[],ci=0,errs=[],auto=once&&$('auto').checked&&palN>1,chosen=null;
+let steps=[],total=0,block=null,left=0,q=0,quota=null,fullQuota=null,planned=MAX,phase='plan',segs=null,seq=cols.map((_,i)=>i),cands=[],ci=0,errs=[],auto=once&&$('auto').checked&&palN>1,chosen=null;
 const bands=auto?[25,45]:[30,30];
 // eroarea ponderată dintre imaginea țesută până acum și poza țintă
 function err(){let e=0;for(let i=0;i<G*G;i++){const j=i*3,a=t[j]-cur[j],b=t[j+1]-cur[j+1],c=t[j+2]-cur[j+2];e+=W[i]*(a*a+b*b+c*c)}return e}
@@ -293,14 +293,17 @@ const out=new Map(),add=a=>{const k=a.join();if(!out.has(k))out.set(k,[...a,...r
 if(act.length<=3){const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));perm(act).forEach(add)}
 else{const by=f=>[...act].sort((a,b)=>f(a)-f(b));add(by(i=>means[i]));add(by(i=>-means[i]));add(by(i=>cols[i].v[0]));add(by(i=>-cols[i].v[0]));add(by(i=>-fullQuota[i]));add(by(i=>fullQuota[i]))}
 return[...out.values()]}
-function startCand(){restart();seq=cands[ci];quota=fullQuota.map(v=>Math.ceil(v*.2))}
+// segmente de țesere: culoare + ținta cumulată de fire; cu R>1 fiecare culoare se reia de cel mult R ori
+function makeSegs(order,qs,R){const a=[];for(let r=1;r<=R;r++)for(const c of order)a.push([c,Math.ceil(qs[c]*r/R)]);return a}
+const PASSES=3;
+function startCand(){restart();seq=cands[ci];quota=fullQuota.map(v=>Math.ceil(v*.2));segs=makeSegs(seq,quota,1)}
 function best(o){let bn=-1,bs=0;const a=o.nail,[r,g,b]=o.v,gap=Math.round(N/14);
 for(let n=0;n<N;n++){const d=Math.abs(n-a);if(Math.min(d,N-d)<gap)continue;if(o.used.has(a<n?a*N+n:n*N+a))continue;
 const l=L.get(a,n);let s=0;for(let i=0;i<l.length;i++){const q=l[i],j=q*3,dr=(r-cur[j])*alpha,dg=(g-cur[j+1])*alpha,db=(b-cur[j+2])*alpha;
 s+=W[q]*(dr*(2*(t[j]-cur[j])-dr)+dg*(2*(t[j+1]-cur[j+1])-dg)+db*(2*(t[j+2]-cur[j+2])-db))}
 s/=l.length;if(s>bs){bs=s;bn=n}}return[bn,bs]}
-function move(){if(quota){ // o singură trecere: epuizăm o culoare, apoi următoarea
-while(q<seq.length){const o=cols[seq[q]],n=o.n<quota[seq[q]]?best(o)[0]:-1;if(n>=0){if(!block||block.o!==o){block={o,path:[o.nail]};steps.push(block)}return n}q++}return-1}
+function move(){if(segs){ // epuizăm o culoare (până la ținta ei), apoi următoarea
+while(q<segs.length){const[c,target]=segs[q],o=cols[c],n=o.n<target?best(o)[0]:-1;if(n>=0){if(!block||block.o!==o){block={o,path:[o.nail]};steps.push(block)}return n}q++}return-1}
 if(!left){let pick=null,top=0;for(const o of cols){const s=best(o)[1];if(s>top){top=s;pick=o}}if(!pick)return-1;
 left=60;if(!block||block.o!==pick){block={o:pick,path:[pick.nail]};steps.push(block)}}
 const n=best(block.o)[0];if(n<0){left=0;return-1}left--;return n}
@@ -317,7 +320,7 @@ $('fill').style.width=total/MAX*bands[0]+'%';$('status').textContent='Se calcule
 if(done){fullQuota=cols.map(o=>o.n);planned=total||1;
 const means=cols.map(o=>o.n?o.ts/o.n:1e9);
 if(auto&&fullQuota.filter(v=>v>0).length>1){cands=candidates(means);ci=0;errs=[];phase='select';startCand()}
-else{auto=false;phase='final';quota=fullQuota;seq=cols.map((_,i)=>i);restart()}}
+else{auto=false;phase='final';quota=fullQuota;seq=cols.map((_,i)=>i);segs=makeSegs(seq,quota,once?1:PASSES);restart()}}
 requestAnimationFrame(tick);return}
 if(phase==='select'){ // încearcă ordinile candidate pe o variantă scurtă și o alege pe cea cu eroarea cea mai mică
 $('fill').style.width=bands[0]+(ci+total/Math.max(1,quota.reduce((a,b)=>a+b,0)))/cands.length*(bands[1]-bands[0])+'%';
@@ -325,7 +328,7 @@ $('status').textContent='Se alege ordinea optimă a culorilor… ('+Math.min(ci+
 if(done){errs[ci]=err();ci++;
 if(ci<cands.length)startCand();
 else{let b=0;errs.forEach((e,k)=>{if(e<errs[b])b=k});chosen=seq=cands[b];console.debug('ordine culori',cands.map((c,k)=>c.join('>')+' '+Math.round(errs[k])),'aleasă',chosen.join('>'));
-quota=fullQuota;phase='final';restart()}}
+quota=fullQuota;phase='final';segs=makeSegs(seq,quota,1);restart()}}
 requestAnimationFrame(tick);return}
 $('fill').style.width=(done?100:quota?bands[1]+total/planned*(100-bands[1]):total/MAX*100)+'%';
 if(!done){$('status').textContent='Se țese… '+total+' fire';requestAnimationFrame(tick)}else finish()})();
@@ -333,7 +336,7 @@ function finish(){const mono=$('pal').value==='mono',used=cols.filter(o=>o.n),na
 const changes=Math.max(0,steps.length-1);
 $('status').textContent='Gata: '+total+' fire, '+N+' cuie, '+changes+' schimbări de ață.';
 $('mix').replaceChildren(...used.map(o=>{const tr=document.createElement('tr');tr.innerHTML=`<td><span class="dot" style="background:${o.h}"></span>${name(o)}</td><td>${o.n}</td><td>${Math.ceil(o.mm/1000)} m</td>`;return tr}));
-$('order').value=`Comandă ${CONFIG.nume}\nTip: ${mono?'mono':'color'}, ${$('pal').selectedOptions[0].text} | Preț: ${price(mono)} lei\nDiametru: ${D/10} cm | Cuie: ${N} | Fire: ${total}\nȚesere: ${$('once').checked?(auto?'o singură trecere pe culoare, ordine aleasă automat':'o singură trecere pe culoare'):'culori alternate'}\nOrdinea culorilor: ${[...new Set(steps.map(s=>name(s.o)))].join(' → ')}\nAță: ${used.map(o=>name(o)+' '+o.h+' ~'+Math.ceil(o.mm/1000)+' m').join('; ')}`;
+$('order').value=`Comandă ${CONFIG.nume}\nTip: ${mono?'mono':'color'}, ${$('pal').selectedOptions[0].text} | Preț: ${price(mono)} lei\nDiametru: ${D/10} cm | Cuie: ${N} | Fire: ${total}\nȚesere: ${$('once').checked?(auto?'o singură trecere pe culoare, ordine aleasă automat':'o singură trecere pe culoare'):'maxim 3 treceri pe culoare'}\nOrdinea culorilor: ${[...new Set(steps.map(s=>name(s.o)))].join(' → ')}\nAță: ${used.map(o=>name(o)+' '+o.h+' ~'+Math.ceil(o.mm/1000)+' m').join('; ')}`;
 $('guide').value=['artnodeColor',...steps.filter(s=>s.path.length>1).flatMap(s=>['rgb('+s.o.c.join('.')+')',s.path.join(',')])].join('\n');
 $('saveTxt').disabled=false;
 $('add').disabled=false;result={total,steps,mono}}}
