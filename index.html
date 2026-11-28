@@ -77,6 +77,9 @@ td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 textarea{height:160px;font:12px/1.5 ui-monospace,monospace}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
+#board,main .col:not(.result){scroll-margin-top:110px}
+#jump{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:6;border-radius:99px;padding:13px 20px;font-size:15px;box-shadow:0 6px 20px #3b241866;white-space:nowrap}
+@media(min-width:761px){#jump{display:none!important}}
 
 /* catifea: lumini moi + granulație fină */
 body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .17 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 8%,#f1e2cd 0,transparent 45%),radial-gradient(ellipse at 90% 40%,#c6a784 0,transparent 50%),radial-gradient(ellipse at 20% 85%,#ead8bf 0,transparent 45%)}
@@ -205,6 +208,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px"></textarea>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
 <div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
+<button id="jump" type="button" hidden></button>
 <dialog id="lb" aria-label="Fotografie mărită"><img id="lbImg" alt=""><button class="alt" id="lbClose" type="button">Închide</button></dialog>
 <div id="toast" role="status" hidden></div>
 <footer class="muted">artnode.shop · Portrete din ață, Moldova</footer>
@@ -224,6 +228,14 @@ $('photos').replaceChildren(...list.map((it,i)=>{const im=el('img','',{src:it.sr
 const openIt=()=>{$('lbImg').src=it.src;$('lbImg').alt=im.alt;$('lb').showModal()};im.onclick=openIt;im.onkeydown=e=>{if(e.key==='Enter')openIt()};return im}))}
 const fromConfig=CONFIG.galerie.map(src=>({src}));showGallery(fromConfig);
 fetch('/api/gallery').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items&&d.items.length)showGallery([...d.items.map(i=>({src:'/api/gallery/image?id='+i.id,alt:i.title})),...fromConfig])}).catch(()=>{});
+// Pe telefon: buton plutitor care duce între previzualizare (sus) și poză/setări (jos)
+(function(){const jump=$('jump'),mq=matchMedia('(max-width:760px)');let boardIn=false,genIn=false;
+const update=()=>{if(!mq.matches||!genIn){jump.hidden=true;return}jump.hidden=false;
+jump.dataset.to=boardIn?'controls':'board';jump.textContent=boardIn?'Poza și setările ↓':'Vezi previzualizarea ↑'};
+new IntersectionObserver(e=>{boardIn=e[0].intersectionRatio>=.5;update()},{threshold:[0,.5,1]}).observe($('board'));
+new IntersectionObserver(e=>{genIn=e[0].isIntersecting;update()},{rootMargin:'-120px 0px 0px 0px'}).observe($('generator'));
+if(mq.addEventListener)mq.addEventListener('change',update);
+jump.onclick=()=>(jump.dataset.to==='board'?$('board'):document.querySelector('main .col:not(.result)')).scrollIntoView({block:'start',behavior:'smooth'})})();
 $('lbClose').onclick=()=>$('lb').close();$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').close()};
 function links(box,order){const list=[],out={target:'_blank',rel:'noopener'};
 if(CONFIG.whatsapp)list.push(el('a','WhatsApp',{...out,href:'https://wa.me/'+CONFIG.whatsapp+(order?'?text='+encodeURIComponent(order):'')}));
