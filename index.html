@@ -77,9 +77,11 @@ td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 textarea{height:160px;font:12px/1.5 ui-monospace,monospace}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
-#board,main .col:not(.result){scroll-margin-top:110px}
-#jump{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:6;border-radius:99px;padding:13px 20px;font-size:15px;box-shadow:0 6px 20px #3b241866;white-space:nowrap}
-@media(min-width:761px){#jump{display:none!important}}
+#board{scroll-margin-top:110px}
+#genBar{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);border-radius:12px;padding:8px;box-shadow:0 -6px 18px #3b241833;text-align:center}
+#gen{width:100%;padding:14px;font-size:16px}#gen:disabled{opacity:.6;cursor:default}
+#genHint{margin-top:4px}#genBar.stale #genHint{color:var(--accent);font-weight:700}
+
 
 /* catifea: lumini moi + granulație fină */
 body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .17 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 15% 8%,#f1e2cd 0,transparent 45%),radial-gradient(ellipse at 90% 40%,#c6a784 0,transparent 50%),radial-gradient(ellipse at 20% 85%,#ead8bf 0,transparent 45%)}
@@ -162,6 +164,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <label>Cuie: <span id="nailsV"></span></label><input id="nails" type="hidden" value="250">
 <label for="lines">Număr maxim de fire: <span id="linesV"></span></label><input id="lines" type="range" min="1000" max="6000" step="250" value="3500">
 </section>
+<div id="genBar"><button id="gen" type="button">Generează previzualizarea</button><p class="muted" id="genHint">Modificările se aplică după apăsare.</p></div>
 </div>
 <div class="col result">
 <div><canvas id="board" width="1080" height="1080" aria-label="Previzualizarea portretului din ață"></canvas>
@@ -208,7 +211,6 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px"></textarea>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
 <div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
-<button id="jump" type="button" hidden></button>
 <dialog id="lb" aria-label="Fotografie mărită"><img id="lbImg" alt=""><button class="alt" id="lbClose" type="button">Închide</button></dialog>
 <div id="toast" role="status" hidden></div>
 <footer class="muted">artnode.shop · Portrete din ață, Moldova</footer>
@@ -228,14 +230,6 @@ $('photos').replaceChildren(...list.map((it,i)=>{const im=el('img','',{src:it.sr
 const openIt=()=>{$('lbImg').src=it.src;$('lbImg').alt=im.alt;$('lb').showModal()};im.onclick=openIt;im.onkeydown=e=>{if(e.key==='Enter')openIt()};return im}))}
 const fromConfig=CONFIG.galerie.map(src=>({src}));showGallery(fromConfig);
 fetch('/api/gallery').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items&&d.items.length)showGallery([...d.items.map(i=>({src:'/api/gallery/image?id='+i.id,alt:i.title})),...fromConfig])}).catch(()=>{});
-// Pe telefon: buton plutitor care duce între previzualizare (sus) și poză/setări (jos)
-(function(){const jump=$('jump'),mq=matchMedia('(max-width:760px)');let boardIn=false,genIn=false;
-const update=()=>{if(!mq.matches||!genIn){jump.hidden=true;return}jump.hidden=false;
-jump.dataset.to=boardIn?'controls':'board';jump.textContent=boardIn?'Poza și setările ↓':'Vezi previzualizarea ↑'};
-new IntersectionObserver(e=>{boardIn=e[0].intersectionRatio>=.5;update()},{threshold:[0,.5,1]}).observe($('board'));
-new IntersectionObserver(e=>{genIn=e[0].isIntersecting;update()},{rootMargin:'-120px 0px 0px 0px'}).observe($('generator'));
-if(mq.addEventListener)mq.addEventListener('change',update);
-jump.onclick=()=>(jump.dataset.to==='board'?$('board'):document.querySelector('main .col:not(.result)')).scrollIntoView({block:'start',behavior:'smooth'})})();
 $('lbClose').onclick=()=>$('lb').close();$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').close()};
 function links(box,order){const list=[],out={target:'_blank',rel:'noopener'};
 if(CONFIG.whatsapp)list.push(el('a','WhatsApp',{...out,href:'https://wa.me/'+CONFIG.whatsapp+(order?'?text='+encodeURIComponent(order):'')}));
@@ -287,7 +281,7 @@ return{P,get(a,b){const k=a<b?a*N+b:b*N+a;let l=m.get(k);if(!l){const[p,q]=[P[Ma
 l=new Int32Array(n+1);for(let i=0;i<=n;i++)l[i]=Math.round(p[1]+(q[1]-p[1])*i/n)*G+Math.round(p[0]+(q[0]-p[0])*i/n);m.set(k,l)}return l}}}
 
 const KC=1.8;const ycc=(r,g,b)=>{const y=.299*r+.587*g+.114*b;return[y,(b-y)*.564*KC,(r-y)*.713*KC]};
-function generate(){if(!img)return;const id=++run,N=+$('nails').value,MAX=+$('lines').value,D=+$('size').value;
+function generate(){if(!img)return;started=true;$('gen').disabled=true;$('genBar').classList.remove('stale');$('genHint').textContent='Modificările se aplică după apăsare.';const id=++run,N=+$('nails').value,MAX=+$('lines').value,D=+$('size').value;
 const t=pixels(),cur=new Float32Array(G*G*3),white=()=>{for(let i=0;i<cur.length;i+=3){cur[i]=255;cur[i+1]=cur[i+2]=0}};white();for(let i=0;i<t.length;i+=3)t.set(ycc(t[i],t[i+1],t[i+2]),i);const W=new Float32Array(G*G),L=lineCache(N);
 for(let y=0;y<G;y++)for(let x=0;x<G;x++){const r=Math.hypot(x-G/2,y-G/2)/(G/2);W[y*G+x]=.45+Math.exp(-r*r*4)}
 const alpha=Math.min(.4,.25/(D/G)),cols=palette.map((h,i)=>({h,c:rgb(h),v:ycc(...rgb(h)),i,nail:Math.floor(i*N/palette.length),used:new Set(),n:0,mm:0,ts:0}));
@@ -351,10 +345,19 @@ $('mix').replaceChildren(...used.map(o=>{const tr=document.createElement('tr');t
 $('order').value=`Comandă ${CONFIG.nume}\nTip: ${mono?'mono':'color'}, ${$('pal').selectedOptions[0].text} | Preț: ${price(mono)} lei\nDiametru: ${D/10} cm | Cuie: ${N} | Fire: ${total}\nȚesere: ${$('once').checked?(auto?'o singură trecere pe culoare, ordine aleasă automat':'o singură trecere pe culoare'):'maxim 3 treceri pe culoare'}\nOrdinea culorilor: ${[...new Set(steps.map(s=>name(s.o)))].join(' → ')}\nAță: ${used.map(o=>name(o)+' '+o.h+' ~'+Math.ceil(o.mm/1000)+' m').join('; ')}`;
 $('guide').value=['artnodeColor',...steps.filter(s=>s.path.length>1).flatMap(s=>['rgb('+s.o.c.join('.')+')',s.path.join(',')])].join('\n');
 $('saveTxt').disabled=false;
+$('gen').disabled=false;
 $('add').disabled=false;result={total,steps,mono}}}
 
 const drawCrop=()=>img&&place(cx,520);
-function queue(){$('now').textContent=price($('pal').value==='mono')+' lei';$('nailsV').textContent=$('nails').value;$('linesV').textContent=$('lines').value;drawCrop();clearTimeout(timer);run++;timer=setTimeout(generate,350)}
+let started=false; // prima previzualizare (poza de exemplu) se face automat; apoi doar la apăsarea butonului
+function queue(){$('now').textContent=price($('pal').value==='mono')+' lei';$('nailsV').textContent=$('nails').value;$('linesV').textContent=$('lines').value;drawCrop();clearTimeout(timer);run++;
+if(!started){timer=setTimeout(generate,350);return}
+// după prima generare: marcăm previzualizarea ca depășită, fără să regenerăm singuri
+result=null;$('add').disabled=true;$('saveTxt').disabled=true;$('gen').disabled=false;$('genBar').classList.add('stale');
+$('genHint').textContent='Setări schimbate: apasă ca să regenerezi.';
+$('status').textContent='Previzualizarea nu mai corespunde setărilor. Apasă „Generează previzualizarea”.'}
+$('gen').onclick=()=>{clearTimeout(timer);generate();
+if(matchMedia('(max-width:760px)').matches)$('board').scrollIntoView({block:'start',behavior:'smooth'})};
 function photoChanged(){queue()}
 ['zoom','bright','contrast'].forEach(i=>{$(i).oninput=queue;$(i).onchange=photoChanged});
 ['nails','lines','size'].forEach(i=>$(i).oninput=queue);
