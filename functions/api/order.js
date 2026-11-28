@@ -1,4 +1,5 @@
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
+const MAX_GUIDE_CHARS = 600000;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -13,68 +14,133 @@ function escapeHtml(value = "") {
   })[c]);
 }
 
+function textToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
 export async function onRequestPost({ request, env }) {
-  if (!env.RESEND_API_KEY || !env.ORDER_TO || !env.ORDER_FROM) {
-    return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
-  }
+  const emailReady = !!(env.RESEND_API_KEY && env.ORDER_TO && env.ORDER_FROM);
+  if (!emailReady && !env.DB) return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
+
   const contentType = request.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) return json({ error: "Format invalid." }, 415);
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > MAX_BODY_BYTES) return json({ error: "Imaginile sunt prea mari. Încearcă un portret cu dimensiune mai mică." }, 413);
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY_BYTES) {
+    return json({ error: "Imaginile sunt prea mari. Încearcă un portret cu dimensiune mai mică." }, 413);
+  }
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) return json({ error: "Imaginile sunt prea mari. Încearcă un portret cu dimensiune mai mică." }, 413);
 
   let data;
-  try { data = await request.json(); } catch { return json({ error: "Datele comenzii nu sunt valide." }, 400); }
+  try { data = JSON.parse(raw); } catch { return json({ error: "Datele comenzii nu sunt valide." }, 400); }
   const customer = data?.customer;
   const items = data?.items;
-  if (!customer?.name || !customer?.phone || !customer?.address || !Array.isArray(items) || items.length < 1 || items.length > 5) {
+  const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  if (!str(customer?.name, 200) || !str(customer?.phone, 60) || !str(customer?.address, 500) || !Array.isArray(items) || items.length < 1 || items.length > 5) {
     return json({ error: "Completează numele, telefonul, adresa și verifică produsele din coș." }, 400);
   }
-  if (items.some((i) => !i || typeof i.summary !== "string" || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 10 || typeof i.image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(i.image))) {
+  if (customer.note && (typeof customer.note !== "string" || customer.note.length > 2000)) {
+    return json({ error: "Observațiile sunt prea lungi." }, 400);
+  }
+  if (items.some((i) =>
+    !i || typeof i.summary !== "string" || i.summary.length > 5000 ||
+    !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 10 ||
+    !Number.isFinite(Number(i.unitPrice)) || Number(i.unitPrice) <= 0 ||
+    typeof i.image !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(i.image) ||
+    (i.guide !== undefined && (typeof i.guide !== "string" || i.guide.length > MAX_GUIDE_CHARS))
+  )) {
     return json({ error: "Unul dintre portrete nu este valid. Reîncarcă portretul în coș și încearcă din nou." }, 400);
   }
 
-  const orderId = crypto.randomUUID().slice(0, 8).toUpperCase();
   const total = Number(data.total);
-  if (!Number.isFinite(total) || total <= 0 || total > 1000000) return json({ error: "Totalul comenzii nu este valid." }, 400);
+  const expected = items.reduce((s, i) => s + i.quantity * Number(i.unitPrice), 0);
+  if (!Number.isFinite(total) || total <= 0 || total > 1000000 || Math.round(total) !== Math.round(expected)) {
+    return json({ error: "Totalul comenzii nu este valid." }, 400);
+  }
+  const payment = typeof data.payment === "string" ? data.payment.slice(0, 120) : "Nespecificată";
+  const note = customer.note || "";
+  const orderId = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
 
-  const attachments = items.map((item, index) => {
-    const match = item.image.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
-    const ext = match[1] === "jpeg" ? "jpg" : match[1];
-    return { filename: `artnode-${orderId}-portret-${index + 1}.${ext}`, content: match[2] };
-  });
-  const itemRows = items.map((item, index) => `
-    <h3>Portret ${index + 1} × ${item.quantity}</h3>
-    <pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${escapeHtml(item.summary)}</pre>
-    <p>Preț unitar: ${escapeHtml(item.unitPrice)} MDL</p>
-    <p>Imaginea este atașată emailului.</p>
-  `).join("");
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:720px;margin:auto;color:#30251f">
-      <h1>Comandă nouă ArtNode #${orderId}</h1>
-      <h2>Date client</h2>
-      <p><b>Nume:</b> ${escapeHtml(customer.name)}</p>
-      <p><b>Telefon:</b> ${escapeHtml(customer.phone)}</p>
-      <p><b>Adresă:</b> ${escapeHtml(customer.address)}</p>
-      <p><b>Plată:</b> ${escapeHtml(data.payment || "Nespecificată")}</p>
-      ${customer.note ? `<p><b>Observații:</b> ${escapeHtml(customer.note)}</p>` : ""}
-      ${itemRows}
-      <h2>Total: ${escapeHtml(total)} MDL</h2>
-    </div>`;
+  // 1) Salvăm comanda în baza de date (dacă e conectată), ca să nu se piardă.
+  let saved = false;
+  if (env.DB) {
+    try {
+      const stmts = [
+        env.DB.prepare(
+          "INSERT INTO orders (id, created_at, status, paid, name, phone, address, payment, note, total) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?)"
+        ).bind(orderId, new Date().toISOString(), customer.name, customer.phone, customer.address, payment, note, Math.round(total)),
+        ...items.map((it, idx) =>
+          env.DB.prepare(
+            "INSERT INTO order_items (order_id, idx, summary, quantity, unit_price, mono, image, guide) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+          ).bind(orderId, idx, it.summary, it.quantity, Math.round(Number(it.unitPrice)), it.mono ? 1 : 0, it.image, it.guide || "")
+        ),
+      ];
+      await env.DB.batch(stmts);
+      saved = true;
+    } catch (e) {
+      console.error("D1 insert failed", e?.message);
+    }
+  }
 
-  const resendResponse = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.ORDER_FROM,
-      to: [env.ORDER_TO],
-      subject: `Comandă nouă ArtNode #${orderId}`,
-      html,
-      attachments,
-    }),
-  });
-  if (!resendResponse.ok) {
+  // 2) Trimitem emailul cu imaginile și fișierele cu pașii de țesere.
+  let emailed = false;
+  if (emailReady) {
+    const attachments = [];
+    items.forEach((item, index) => {
+      const match = item.image.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
+      const ext = match[1] === "jpeg" ? "jpg" : match[1];
+      attachments.push({ filename: `artnode-${orderId}-portret-${index + 1}.${ext}`, content: match[2] });
+      if (item.guide) {
+        attachments.push({ filename: `artnode-${orderId}-pasi-${index + 1}.txt`, content: textToBase64(item.guide) });
+      }
+    });
+    const itemRows = items.map((item, index) => `
+      <h3>Portret ${index + 1} × ${item.quantity}</h3>
+      <pre style="white-space:pre-wrap;font-family:Arial,sans-serif">${escapeHtml(item.summary)}</pre>
+      <p>Preț unitar: ${escapeHtml(item.unitPrice)} MDL</p>
+      <p>Atașat: <b>artnode-${orderId}-portret-${index + 1}</b> (imaginea)${item.guide ? ` și <b>artnode-${orderId}-pasi-${index + 1}.txt</b> (pașii de țesere)` : " (fără fișier cu pași)"}.</p>
+    `).join("");
+    const adminUrl = new URL(request.url).origin + "/admin";
+    const html = `
+      <div style="font-family:Arial,sans-serif;max-width:720px;margin:auto;color:#30251f">
+        <h1>Comandă nouă ArtNode #${orderId}</h1>
+        <h2>Date client</h2>
+        <p><b>Nume:</b> ${escapeHtml(customer.name)}</p>
+        <p><b>Telefon:</b> ${escapeHtml(customer.phone)}</p>
+        <p><b>Adresă:</b> ${escapeHtml(customer.address)}</p>
+        <p><b>Plată:</b> ${escapeHtml(payment)}</p>
+        ${note ? `<p><b>Observații:</b> ${escapeHtml(note)}</p>` : ""}
+        ${itemRows}
+        <h2>Total: ${escapeHtml(Math.round(total))} MDL</h2>
+        ${saved ? `<p><a href="${escapeHtml(adminUrl)}">Deschide panoul de administrare</a></p>` : ""}
+      </div>`;
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: env.ORDER_FROM,
+          to: [env.ORDER_TO],
+          subject: `Comandă nouă ArtNode #${orderId}`,
+          html,
+          attachments,
+        }),
+      });
+      emailed = r.ok;
+      if (!r.ok) console.error("Resend error", r.status, (await r.text()).slice(0, 300));
+    } catch (e) {
+      console.error("Resend fetch failed", e?.message);
+    }
+    if (saved && env.DB) {
+      try { await env.DB.prepare("UPDATE orders SET email_sent = ? WHERE id = ?").bind(emailed ? 1 : 0, orderId).run(); } catch {}
+    }
+  }
+
+  if (!saved && !emailed) {
     // Nu expunem cheia sau răspunsul furnizorului în browser.
-    return json({ error: "Emailul nu a putut fi trimis momentan. Încearcă din nou puțin mai târziu." }, 502);
+    return json({ error: "Comanda nu a putut fi trimisă momentan. Încearcă din nou puțin mai târziu." }, 502);
   }
   return json({ ok: true, orderId }, 201);
 }

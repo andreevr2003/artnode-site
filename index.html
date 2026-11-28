@@ -3,13 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ArtNode — Portrete din ață pe cuie</title>
+<meta name="description" content="Portrete din ață pe cuie, făcute după fotografia ta. Vezi previzualizarea online înainte să comanzi.">
+<meta name="theme-color" content="#d8c1a5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ArtNode — Portrete din ață pe cuie">
+<meta property="og:description" content="Încarcă fotografia ta, vezi cum prinde contur fir cu fir și comandă tabloul gata făcut.">
+<meta property="og:image" content="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>artnode.md</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Portrete din ață pe cuie, făcute după fotografia ta. Vezi previzualizarea online înainte să comanzi.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 /* Layout: panou de comenzi îngust + planșa mare cu cuie; pe telefon planșa urcă prima */
 :root{--bg:#d8c1a5;--panel:#f8efe2;--fg:#3b2418;--muted:#6b4f3c;--line:#d3b994;--accent:#8e2f3c;--accent2:#b5651d;--on:#fff8ee;color-scheme:light}
@@ -119,7 +126,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media(max-width:760px){.grid.product{grid-template-columns:minmax(0,1fr)}.hero{text-align:center}.hero p{margin-inline:auto}header .wrap{gap:6px}nav{order:3;width:100%}}
 </style>
-<header><div class="wrap"><div class="logo">artnode<span>.md</span></div>
+<header><div class="wrap"><div class="logo">artnode<span>.shop</span></div>
 <nav><a href="#generator">Previzualizare</a><a href="#cum">Cum comanzi</a><a href="#preturi">Preț</a><a href="#intrebari">Întrebări</a><a href="#contact">Contact</a></nav><button class="cartbtn" id="openCart">Coș <span id="count">0</span></button></div></header>
 <div class="wrap">
 <div class="hero"><div><span class="eyebrow">Lucrat manual în Moldova</span><h1>Chipul drag, <em>țesut din ață</em></h1>
@@ -146,7 +153,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <p class="muted" id="onceHint"></p>
 <label>Diametrul tabloului: 61 cm</label>
 <input type="hidden" id="size" value="610">
-<label for="nails">Cuie: <span id="nailsV"></span></label><input id="nails" type="range" min="150" max="300" step="10" value="240">
+<label>Cuie: <span id="nailsV"></span></label><input id="nails" type="hidden" value="250">
 <label for="lines">Număr maxim de fire: <span id="linesV"></span></label><input id="lines" type="range" min="1000" max="6000" step="250" value="3500">
 </section>
 </div>
@@ -163,7 +170,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <section id="maker" hidden>
 <h2>Pașii de țesere</h2>
 <button id="saveTxt" disabled>Descarcă pașii (.txt)</button>
-<p class="muted" id="saveMsg" role="status" style="margin-top:8px">Fișier artnode.md. Cuiele sunt numerotate de la 0; cuiul 0 este sus, în sensul acelor de ceasornic.</p>
+<p class="muted" id="saveMsg" role="status" style="margin-top:8px">Fișier artnode. Cuiele sunt numerotate de la 0; cuiul 0 este sus, în sensul acelor de ceasornic.</p>
 <details style="margin-top:8px"><summary>Vezi conținutul fișierului</summary>
 <textarea id="guide" readonly aria-label="Conținutul fișierului cu pași"></textarea>
 <button class="alt" id="copyGuide">Copiază pașii</button></details>
@@ -190,16 +197,16 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <form id="checkout"><label for="cName">Nume</label><input id="cName" required autocomplete="name">
 <label for="cPhone">Telefon</label><input id="cPhone" type="tel" required autocomplete="tel">
 <label for="cAddr">Localitate și adresă</label><input id="cAddr" required autocomplete="street-address">
-<label for="cPayment">Metoda de plată</label><select id="cPayment" required><option value="Numerar la livrare">Numerar la livrare</option><option value="Transfer bancar">Transfer bancar</option><option value="Plată online cu cardul (în curs de activare)" disabled>Plată online cu cardul (în curând)</option></select>
+<label for="cPayment">Metoda de plată</label><select id="cPayment" required><option value="Numerar la livrare">Numerar la livrare</option><option value="Plată instant MIA">Plată instant MIA</option><option value="Transfer bancar">Transfer bancar</option><option value="Plată online cu cardul (în curs de activare)" disabled>Plată online cu cardul (în curând)</option></select>
 <label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px"></textarea>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
-<div id="done" hidden><p id="orderStatus" role="status"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
+<div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
 <div id="toast" role="status" hidden></div>
-<footer class="muted">artnode.md · Portrete din ață, Moldova</footer>
+<footer class="muted">artnode.shop · Portrete din ață, Moldova</footer>
 </div>
 <script src="config.js"></script>
 <script>
-const CONFIG=Object.assign({nume:"artnode.md",pretMono:"900",pretColor:"1749",galerie:[]},window.ARTNODE);
+const CONFIG=Object.assign({nume:"artnode.shop",pretMono:"900",pretColor:"1749",galerie:[]},window.ARTNODE);
 const $=id=>document.getElementById(id), G=360, B=1080;
 const crop=$('crop'),cx=crop.getContext('2d'),board=$('board'),bx=board.getContext('2d');
 let img,pos={x:0,y:0},run=0,timer,result;
@@ -211,7 +218,10 @@ if(CONFIG.galerie.length){$('galerie').hidden=false;$('photos').replaceChildren(
 function links(box,order){const list=[],out={target:'_blank',rel:'noopener'};
 if(CONFIG.whatsapp)list.push(el('a','WhatsApp',{...out,href:'https://wa.me/'+CONFIG.whatsapp+(order?'?text='+encodeURIComponent(order):'')}));
 if(CONFIG.telegram)list.push(el('a','Telegram',{...out,href:'https://t.me/'+CONFIG.telegram}));
+if(CONFIG.viber)list.push(el('a','Viber',{...out,href:'viber://chat?number=%2B'+CONFIG.viber.replace(/\D/g,'')}));
 if(CONFIG.instagram)list.push(el('a','Instagram',{...out,href:'https://instagram.com/'+CONFIG.instagram}));
+if(CONFIG.tiktok)list.push(el('a','TikTok',{...out,href:'https://tiktok.com/@'+CONFIG.tiktok}));
+if(CONFIG.facebook)list.push(el('a','Facebook',{...out,href:'https://facebook.com/'+CONFIG.facebook}));
 if(!order&&CONFIG.telefon)list.push(el('a',CONFIG.telefon,{href:'tel:'+CONFIG.telefon.replace(/\s/g,'')}));
 if(!order&&CONFIG.email)list.push(el('a',CONFIG.email,{href:'mailto:'+CONFIG.email}));
 box.replaceChildren(...list);if(!order&&!list.length)box.textContent='Datele de contact vor apărea în curând.'}
@@ -223,7 +233,7 @@ g.lineWidth=1.2;g.globalAlpha=.55;let n=0;const still=matchMedia('(prefers-reduc
 (function draw(){for(let k=still?L.length:3;k>0&&n<L.length;k--,n++){const[c,a,b]=L[n];g.strokeStyle=c;g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()}if(n<L.length)requestAnimationFrame(draw)})();
 })();
 // Schema apare cu #atelier în adresă
-const showMaker=()=>$('maker').hidden=!window.claude&&location.hash!=='#atelier';addEventListener('hashchange',showMaker);showMaker();
+$('maker').hidden=!window.claude; // pașii de țesere ajung pe email și în panoul /admin
 // În pagina publicată pe claude.ai salvarea trece prin funcția „downloads”
 const dl=window.claude?.use?window.claude.use('downloads'):null;
 if(dl)dl.then(d=>{if(!d){{$('savePng').hidden=$('saveTxt').hidden=true}}});
@@ -326,7 +336,7 @@ q.append(minus,el('b',it.qty),plus,btn('Șterge',()=>{cart.splice(k,1);renderCar
 info.append(el('b','Portret '+(it.mono?'mono':'color')+', 61 cm'),el('div',price(it.mono)+' lei'),q);row.append(el('img','',{src:it.img,alt:'Portretul '+(k+1)}),info);return row}))}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2200)}
 $('add').onclick=()=>{if(!result)return;const c=document.createElement('canvas');c.width=c.height=600;c.getContext('2d').drawImage(board,0,0,600,600);
-cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,mono:result.mono,qty:1});renderCart();toast('Adăugat în coș');
+cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,guide:$('guide').value,mono:result.mono,qty:1});renderCart();toast('Adăugat în coș');
 const b=$('openCart');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
 $('openCart').onclick=()=>$('cart').showModal();$('closeCart').onclick=()=>$('cart').close();
 $('cart').onclick=e=>{if(e.target===$('cart'))$('cart').close()};
@@ -334,19 +344,22 @@ $('checkout').onsubmit=async e=>{e.preventDefault();
 if(!cart.length)return;
 const submit=$('checkout').querySelector('button[type="submit"],button:not([type])');
 const original=submit.textContent;submit.disabled=true;submit.textContent='Se trimite...';
-$('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rugăm să nu închizi pagina.';$('send').replaceChildren();
+$('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rugăm să nu închizi pagina.';$('send').replaceChildren();$('payInfo').textContent='';
 const payload={
   customer:{name:$('cName').value.trim(),phone:$('cPhone').value.trim(),address:$('cAddr').value.trim(),note:$('cNote').value.trim()},
   payment:$('cPayment').value,
-  items:cart.map(i=>({image:i.img,summary:i.summary,mono:i.mono,quantity:i.qty,unitPrice:price(i.mono)})),
+  items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:price(i.mono)})),
   total:cart.reduce((sum,i)=>sum+i.qty*price(i.mono),0)
 };
 try{
   const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Nu am putut trimite comanda.');
-  cart=[];renderCart();
+  const paidTotal=payload.total;cart=[];renderCart();
   $('done').hidden=false;$('orderStatus').textContent='Comanda a fost trimisă cu succes! Numărul comenzii: '+result.orderId+'. Te vom contacta pentru confirmare.';
+  $('payInfo').textContent='';
+  if(payload.payment.includes('MIA')){const t=CONFIG.miaTelefon,i=CONFIG.miaIban,b=CONFIG.miaBeneficiar;
+    $('payInfo').textContent=(t||i)?`Plătește ${paidTotal} lei prin MIA${b?' către '+b:''}${t?' la numărul '+t:''}${i?' (IBAN '+i+')':''}. La detalii scrie: comanda ${result.orderId}.`:'Îți trimitem detaliile de plată MIA când confirmăm comanda.'}
 }catch(err){
   $('orderStatus').textContent=(err.message||'A apărut o eroare.')+' Te rugăm să încerci din nou sau să ne contactezi.';
 }finally{submit.disabled=false;submit.textContent=original}

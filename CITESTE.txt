@@ -1,11 +1,11 @@
 ARTNODE — PUBLICARE PRIN GITHUB + CLOUDFLARE PAGES
 
-STRUCTURAS
+STRUCTURA
 - index.html și config.js: site-ul public
 - functions/api/order.js: endpoint securizat pentru trimiterea comenzilor
 - wrangler.toml: configurarea Cloudflare Pages
 
-IMPORTANT DESPRE EMAILd
+IMPORTANT DESPRE EMAIL
 Comenzile sunt trimise prin Resend către adresa pe care o setezi în variabila privată ORDER_TO din Cloudflare Pages.
 Setează ORDER_TO la andreevr2003@gmail.com direct în Cloudflare; astfel adresa nu este publicată în repository. Cheia API NU se pune în config.js și NU se urcă în GitHub.
 
@@ -37,4 +37,18 @@ NOTE
 - Comenzile sunt trimise prin email; acest pachet nu include încă o bază de date sau un panou de administrare.
 - Imaginile generate sunt atașate emailului. Endpointul limitează corpul cererii la 8 MB.
 - Înainte de lansare, completează datele de contact, termenul și condițiile comerciale în config.js și paginile juridice.
-- Ascunde sau protejează ruta #atelier înainte de publicarea instrucțiunilor interne; în versiunea actuală ea NU este protejată cu parolă.
+- Ruta #atelier a fost dezactivată; pașii de țesere ajung pe email și în /admin.
+
+
+=== ACTUALIZARE: PANOU ADMIN, BAZĂ DE DATE, MIA ===
+1. Bază de date (o singură dată): Cloudflare -> Storage & Databases -> D1 -> Create database, nume: artnode-db.
+   Deschide baza -> Console -> lipește tot conținutul fișierului schema.sql -> Execute.
+2. Leagă baza de site: Workers & Pages -> artnode-site -> Settings -> Bindings -> Add -> D1 database
+   Variable name: DB  |  Database: artnode-db. (Dacă dashboard-ul nu permite, adaugă în wrangler.toml:
+   [[d1_databases]] binding="DB" database_name="artnode-db" database_id="<ID-ul bazei>")
+3. Variabile noi (Settings -> Variables and Secrets, tip Secret): ADMIN_PASSWORD = o parolă lungă (minim 8 caractere, recomandat 16+).
+   Opțional: SESSION_SECRET = un text lung aleatoriu.
+4. Redeploy. Panoul este la https://artnode.shop/admin
+5. Fiecare comandă ajunge pe email cu imaginea ȘI fișierul artnode-<ID>-pasi-N.txt, și se salvează în admin (status, plătit/neplătit).
+6. MIA: completează miaTelefon / miaIban / miaBeneficiar în config.js. Clientul vede suma și referința comenzii după ce trimite comanda;
+   tu marchezi „Plătită” în admin după ce vezi banii. Pentru plată automată, vezi explicațiile (maib e-commerce MIA).
