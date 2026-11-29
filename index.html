@@ -78,7 +78,10 @@ textarea{height:160px;font:12px/1.5 ui-monospace,monospace}
 summary{cursor:pointer;font-weight:700}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
 #board{scroll-margin-top:110px}
-#genBar{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);border-radius:12px;padding:8px;box-shadow:0 -6px 18px #3b241833;text-align:center}
+#genBar{margin-top:16px;text-align:center}
+.palrow{display:flex;gap:12px;align-items:center}.palrow select{flex:1;min-width:0}
+.chips{display:flex;gap:6px;flex-shrink:0}.chips .chip{width:30px;height:30px;border-width:2px}
+.adv{margin-top:12px}.adv summary{cursor:pointer;font-weight:700}
 #gen{width:100%;padding:14px;font-size:16px}#gen:disabled{opacity:.6;cursor:default}
 #genHint{margin-top:4px}#genBar.stale #genHint{color:var(--accent);font-weight:700}
 
@@ -149,22 +152,20 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <canvas id="crop" width="520" height="520" aria-label="Încadrare: trage pentru a muta"></canvas>
 <p class="muted" id="hint">Imagine de exemplu. Trage pentru a muta fața în centru.</p>
 <label for="zoom">Mărire</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
-<label for="bright">Luminozitate</label><input id="bright" type="range" min="-50" max="50" value="0">
-<label for="contrast">Contrast</label><input id="contrast" type="range" min="60" max="180" value="110">
-</section>
-<section>
-<label for="pal" style="margin-top:0">Culorile aței</label>
-<select id="pal"><option value="mono">Mono (negru)</option><option value="vivid" selected>Culori vii</option><option value="warm">Tonuri calde</option></select>
-<div class="colors" id="colors"></div>
+<label for="pal">Culorile aței</label>
+<div class="palrow"><select id="pal"><option value="mono">Mono (negru)</option><option value="vivid" selected>Culori vii</option><option value="warm">Tonuri calde</option></select><div class="chips" id="chips" aria-label="Culorile alese"></div></div>
 <label class="check"><input id="once" type="checkbox" checked> O singură trecere pe culoare</label>
 <label class="check" id="autoRow"><input id="auto" type="checkbox" checked> Ordine automată a culorilor</label>
 <p class="muted" id="onceHint"></p>
+<div class="colors" id="colors" hidden></div>
+<details class="adv"><summary>Detalii tehnice</summary>
 <label>Diametrul tabloului: 61 cm</label>
 <input type="hidden" id="size" value="610">
 <label>Cuie: <span id="nailsV"></span></label><input id="nails" type="hidden" value="250">
 <label for="lines">Număr maxim de fire: <span id="linesV"></span></label><input id="lines" type="range" min="1000" max="6000" step="250" value="3500">
-</section>
+</details>
 <div id="genBar"><button id="gen" type="button">Generează previzualizarea</button><p class="muted" id="genHint">Modificările se aplică după apăsare.</p></div>
+</section>
 </div>
 <div class="col result">
 <div><canvas id="board" width="1080" height="1080" aria-label="Previzualizarea portretului din ață"></canvas>
@@ -258,7 +259,7 @@ function place(g,S){const s=Math.max(S/img.width,S/img.height)*$('zoom').value,w
 const mx=(w-S)/2/S,my=(h-S)/2/S;pos.x=Math.max(-mx,Math.min(mx,pos.x));pos.y=Math.max(-my,Math.min(my,pos.y));
 g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(img,(S-w)/2+pos.x*S,(S-h)/2+pos.y*S,w,h)}
 function pixels(){const c=document.createElement('canvas');c.width=c.height=G;const g=c.getContext('2d',{willReadFrequently:true});place(g,G);
-const d=g.getImageData(0,0,G,G).data,t=new Float32Array(G*G*3),k=$('contrast').value/100,b=+$('bright').value;
+const d=g.getImageData(0,0,G,G).data,t=new Float32Array(G*G*3),k=1.1,b=0;
 for(let i=0;i<G*G;i++)for(let j=0;j<3;j++)t[i*3+j]=Math.max(0,Math.min(255,(d[i*4+j]-128)*k+128+b));return t}
 
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)), hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
@@ -267,12 +268,17 @@ const NAME={'#000000':'Negru','#6b3a28':'Maro','#c4473a':'Roșu cărămiziu','#e
 let palette=[];
 function setPalette(){palette=[...PAL[$('pal').value]];
 showColors()}
-function showColors(){$('colors').replaceChildren(...palette.map((c,i)=>{const box=document.createElement('div');box.className='sw';
+function showColors(){
+$('chips').replaceChildren(...palette.map(c=>{const e=el('span','',{className:'chip',title:NAME[c]});e.style.background=c;return e}));
+// ordinea culorilor se arată doar când nu e ordine automată (adică la debifare)
+const manual=palette.length>1&&!($('once').checked&&$('auto').checked);
+$('colors').hidden=!manual;
+$('colors').replaceChildren(...(manual?palette.map((c,i)=>{const box=document.createElement('div');box.className='sw';
 const e=el('span','',{className:'chip',title:NAME[c]});e.style.background=c;
 const nav=document.createElement('div');for(const[s,d]of[['‹',-1],['›',1]]){const m=document.createElement('button');m.textContent=s;m.disabled=!palette[i+d];
 m.setAttribute('aria-label','Mută ața '+(i+1)+(d<0?' mai devreme':' mai târziu'));
 m.onclick=()=>{[palette[i],palette[i+d]]=[palette[i+d],palette[i]];showColors();queue()};nav.append(m)}
-const num=document.createElement('span');num.textContent=i+1;box.append(num,e);if(palette.length>1&&!($('once').checked&&$('auto').checked))box.append(nav);return box}));
+const num=document.createElement('span');num.textContent=i+1;box.append(num,e,nav);return box}):[]));
 $('once').parentElement.hidden=$('onceHint').hidden=palette.length<2;$('autoRow').hidden=palette.length<2||!$('once').checked;
 $('onceHint').textContent=!$('once').checked?'Fiecare culoare se reia de cel mult 3 ori (maxim 3 treceri pe culoare): imagine mai fidelă, cu puține schimbări de ață.':$('auto').checked?'O singură schimbare între ațe. Ordinea culorilor se alege automat, cea mai potrivită pentru poza ta.':'Culorile se țes în ordinea 1, 2, 3… Schimbă ordinea cu săgețile.'}
 
@@ -359,7 +365,7 @@ $('status').textContent='Previzualizarea nu mai corespunde setărilor. Apasă �
 $('gen').onclick=()=>{clearTimeout(timer);generate();
 if(matchMedia('(max-width:760px)').matches)$('board').scrollIntoView({block:'start',behavior:'smooth'})};
 function photoChanged(){queue()}
-['zoom','bright','contrast'].forEach(i=>{$(i).oninput=queue;$(i).onchange=photoChanged});
+['zoom'].forEach(i=>{$(i).oninput=queue;$(i).onchange=photoChanged});
 ['nails','lines','size'].forEach(i=>$(i).oninput=queue);
 $('pal').onchange=()=>{setPalette();queue()};
 $('once').onchange=$('auto').onchange=()=>{showColors();queue()};
@@ -390,7 +396,6 @@ $('add').onclick=()=>{if(!result)return;const c=document.createElement('canvas')
 cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,guide:$('guide').value,mono:result.mono,qty:1});renderCart();toast('Adăugat în coș');
 const b=$('openCart');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
 $('openCart').onclick=()=>$('cart').showModal();$('closeCart').onclick=()=>$('cart').close();
-$('cart').onclick=e=>{if(e.target===$('cart'))$('cart').close()};
 $('checkout').onsubmit=async e=>{e.preventDefault();
 if(!cart.length)return;
 const submit=$('checkout').querySelector('button[type="submit"],button:not([type])');
