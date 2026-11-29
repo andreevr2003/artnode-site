@@ -81,7 +81,6 @@ summary{cursor:pointer;font-weight:700}
 #genBar{margin-top:16px;text-align:center}
 .palrow{display:flex;gap:12px;align-items:center}.palrow select{flex:1;min-width:0}
 .chips{display:flex;gap:6px;flex-shrink:0}.chips .chip{width:30px;height:30px;border-width:2px}
-.adv{margin-top:12px}.adv summary{cursor:pointer;font-weight:700}
 #gen{width:100%;padding:14px;font-size:16px}#gen:disabled{opacity:.6;cursor:default}
 #genHint{margin-top:4px}#genBar.stale #genHint{color:var(--accent);font-weight:700}
 
@@ -152,18 +151,13 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <canvas id="crop" width="520" height="520" aria-label="Încadrare: trage pentru a muta"></canvas>
 <p class="muted" id="hint">Imagine de exemplu. Trage pentru a muta fața în centru.</p>
 <label for="zoom">Mărire</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+<label for="lines">Număr maxim de fire: <span id="linesV"></span></label><input id="lines" type="range" min="1000" max="6000" step="250" value="3000">
 <label for="pal">Culorile aței</label>
 <div class="palrow"><select id="pal"><option value="mono">Mono (negru)</option><option value="vivid" selected>Culori vii</option><option value="warm">Tonuri calde</option></select><div class="chips" id="chips" aria-label="Culorile alese"></div></div>
 <label class="check"><input id="once" type="checkbox" checked> O singură trecere pe culoare</label>
 <label class="check" id="autoRow"><input id="auto" type="checkbox" checked> Ordine automată a culorilor</label>
 <p class="muted" id="onceHint"></p>
 <div class="colors" id="colors" hidden></div>
-<details class="adv"><summary>Detalii tehnice</summary>
-<label>Diametrul tabloului: 61 cm</label>
-<input type="hidden" id="size" value="610">
-<label>Cuie: <span id="nailsV"></span></label><input id="nails" type="hidden" value="250">
-<label for="lines">Număr maxim de fire: <span id="linesV"></span></label><input id="lines" type="range" min="1000" max="6000" step="250" value="3500">
-</details>
 <div id="genBar"><button id="gen" type="button">Generează previzualizarea</button><p class="muted" id="genHint">Modificările se aplică după apăsare.</p></div>
 </section>
 </div>
@@ -172,9 +166,11 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div class="bar"><div id="fill"></div></div><p class="muted" id="status" role="status"></p></div>
 <section>
 <h2>Detaliile tabloului</h2>
+<input type="hidden" id="size" value="610"><input type="hidden" id="nails" value="250">
+<p id="specs"><b>Diametru:</b> 61 cm · <b>Cuie:</b> <span id="nailsV">250</span></p>
 <table><thead><tr><th>Ață</th><th>Fire</th><th>Lungime aprox.</th></tr></thead><tbody id="mix"></tbody></table>
 <textarea id="order" readonly hidden></textarea>
-<span class="price" id="now"></span>
+<span class="price" id="now"></span><p class="muted" id="priceWhy"></p>
 <div class="row" style="margin-top:12px"><button id="add" disabled>Adaugă în coș</button><button class="alt" id="savePng">Salvează imaginea</button></div>
 </section>
 <section id="maker" hidden>
@@ -193,7 +189,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <li><b>Comanzi din coș</b>Adaugi portretul în coș, completezi datele și ne trimiți comanda împreună cu imaginea.</li></ol></div>
 <div id="preturi" class="block"><h2>Prețuri</h2><ul class="grid product">
 <li><b>Portret mono, 61 cm</b><span class="price" id="priceMono"></span>Ață neagră, după fotografia ta.<br><a class="btn" href="#generator">Creează-l pe al tău</a></li>
-<li><b>Portret color, 61 cm</b><span class="price" id="priceColor"></span>Culori vii sau tonuri calde.<br><a class="btn" href="#generator">Creează-l pe al tău</a></li></ul><ul class="grid" id="terms" style="margin-top:20px"></ul></div>
+<li><b>Portret color, 61 cm</b><span class="price" id="priceColor"></span>Culori vii sau tonuri calde.<br><span id="priceNote"></span><br><a class="btn" href="#generator">Creează-l pe al tău</a></li></ul><p class="muted" id="priceFire" style="margin-top:12px"></p><ul class="grid" id="terms" style="margin-top:20px"></ul></div>
 <div class="block" id="galerie" hidden><h2>Lucrările noastre</h2><div class="grid gal" id="photos"></div></div>
 <div id="intrebari" class="block faq"><h2>Întrebări frecvente</h2>
 <details><summary>Ce fotografie se potrivește cel mai bine?</summary><p>Un portret de aproape, cu lumină uniformă și fundal simplu. Fețele mici și grupurile mari își pierd detaliile în ață.</p></details>
@@ -218,13 +214,18 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 </div>
 <script src="config.js"></script>
 <script>
-const CONFIG=Object.assign({nume:"artnode.shop",pretMono:"900",pretColor:"1749",galerie:[]},window.ARTNODE);
+const CONFIG=Object.assign({nume:"artnode.shop",pretMono:"900",pretColorUna:"1549",pretColorMulte:"1799",supraFire:"100",pragFire:"4000",galerie:[]},window.ARTNODE);
 const $=id=>document.getElementById(id), G=360, B=1080;
 const crop=$('crop'),cx=crop.getContext('2d'),board=$('board'),bx=board.getContext('2d');
 let img,pos={x:0,y:0},run=0,timer,result;
 const el=(tag,text,props)=>Object.assign(document.createElement(tag),{textContent:text||''},props);
-const price=mono=>+(mono?CONFIG.pretMono:CONFIG.pretColor);
-$('priceMono').textContent=price(true)+' lei';$('priceColor').textContent=price(false)+' lei';
+// preț: mono / color cu o singură trecere / color cu mai multe treceri, plus supliment peste pragul de fire
+const priceFor=(mono,once,lines)=>+(mono?CONFIG.pretMono:once?CONFIG.pretColorUna:CONFIG.pretColorMulte)+(lines>+CONFIG.pragFire?+CONFIG.supraFire:0);
+const unit=i=>Number.isFinite(i.unit)?i.unit:priceFor(i.mono,false,0);
+const curPrice=()=>priceFor($('pal').value==='mono',$('once').checked,+$('lines').value);
+$('priceMono').textContent=priceFor(true,true,0)+' lei';$('priceColor').textContent='de la '+priceFor(false,true,0)+' lei';
+$('priceNote').textContent=priceFor(false,true,0)+' lei cu o singură trecere pe culoare, '+priceFor(false,false,0)+' lei cu mai multe treceri.';
+$('priceFire').textContent='Pentru mai mult de '+CONFIG.pragFire+' de fire se adaugă '+CONFIG.supraFire+' lei, indiferent de culori și setări.';
 $('terms').replaceChildren(...[['Termen',CONFIG.termen],['Livrare',CONFIG.livrare],['Plată',CONFIG.plata]].filter(x=>x[1]).map(([t,v])=>{const li=el('li',v);li.prepend(el('b',t));return li}));
 function showGallery(list){if(!list.length)return;$('galerie').hidden=false;$('navGal').hidden=false;
 $('photos').replaceChildren(...list.map((it,i)=>{const im=el('img','',{src:it.src,alt:it.alt||'Portret din ață '+(i+1),loading:'lazy',tabIndex:0});
@@ -250,7 +251,7 @@ g.lineWidth=1.2;g.globalAlpha=.55;let n=0;const still=matchMedia('(prefers-reduc
 (function draw(){for(let k=still?L.length:3;k>0&&n<L.length;k--,n++){const[c,a,b]=L[n];g.strokeStyle=c;g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()}if(n<L.length)requestAnimationFrame(draw)})();
 })();
 // Schema apare cu #atelier în adresă
-$('maker').hidden=!window.claude; // pașii de țesere ajung pe email și în panoul /admin
+$('maker').hidden=true; // pașii de țesere nu se arată clienților; ajung pe email și în panoul /admin
 // În pagina publicată pe claude.ai salvarea trece prin funcția „downloads”
 const dl=window.claude?.use?window.claude.use('downloads'):null;
 if(dl)dl.then(d=>{if(!d){{$('savePng').hidden=$('saveTxt').hidden=true}}});
@@ -271,7 +272,7 @@ showColors()}
 function showColors(){
 $('chips').replaceChildren(...palette.map(c=>{const e=el('span','',{className:'chip',title:NAME[c]});e.style.background=c;return e}));
 // ordinea culorilor se arată doar când nu e ordine automată (adică la debifare)
-const manual=palette.length>1&&!($('once').checked&&$('auto').checked);
+const manual=palette.length>1&&$('once').checked&&!$('auto').checked;
 $('colors').hidden=!manual;
 $('colors').replaceChildren(...(manual?palette.map((c,i)=>{const box=document.createElement('div');box.className='sw';
 const e=el('span','',{className:'chip',title:NAME[c]});e.style.background=c;
@@ -348,15 +349,15 @@ function finish(){const mono=$('pal').value==='mono',used=cols.filter(o=>o.n),na
 const changes=Math.max(0,steps.length-1);
 $('status').textContent='Gata: '+total+' fire, '+N+' cuie, '+changes+' schimbări de ață.';
 $('mix').replaceChildren(...used.map(o=>{const tr=document.createElement('tr');tr.innerHTML=`<td><span class="dot" style="background:${o.h}"></span>${name(o)}</td><td>${o.n}</td><td>${Math.ceil(o.mm/1000)} m</td>`;return tr}));
-$('order').value=`Comandă ${CONFIG.nume}\nTip: ${mono?'mono':'color'}, ${$('pal').selectedOptions[0].text} | Preț: ${price(mono)} lei\nDiametru: ${D/10} cm | Cuie: ${N} | Fire: ${total}\nȚesere: ${$('once').checked?(auto?'o singură trecere pe culoare, ordine aleasă automat':'o singură trecere pe culoare'):'maxim 3 treceri pe culoare'}\nOrdinea culorilor: ${[...new Set(steps.map(s=>name(s.o)))].join(' → ')}\nAță: ${used.map(o=>name(o)+' '+o.h+' ~'+Math.ceil(o.mm/1000)+' m').join('; ')}`;
+$('order').value=`Comandă ${CONFIG.nume}\nTip: ${mono?'mono':'color'}, ${$('pal').selectedOptions[0].text} | Preț: ${priceFor(mono,once,MAX)} lei\nDiametru: ${D/10} cm | Cuie: ${N} | Fire: ${total} (maxim ales: ${MAX})\nȚesere: ${$('once').checked?(auto?'o singură trecere pe culoare, ordine aleasă automat':'o singură trecere pe culoare'):'maxim 3 treceri pe culoare'}\nOrdinea culorilor: ${[...new Set(steps.map(s=>name(s.o)))].join(' → ')}\nAță: ${used.map(o=>name(o)+' '+o.h+' ~'+Math.ceil(o.mm/1000)+' m').join('; ')}`;
 $('guide').value=['artnodeColor',...steps.filter(s=>s.path.length>1).flatMap(s=>['rgb('+s.o.c.join('.')+')',s.path.join(',')])].join('\n');
 $('saveTxt').disabled=false;
 $('gen').disabled=false;
-$('add').disabled=false;result={total,steps,mono}}}
+$('add').disabled=false;result={total,steps,mono,unit:priceFor(mono,once,MAX)}}}
 
 const drawCrop=()=>img&&place(cx,520);
 let started=false; // prima previzualizare (poza de exemplu) se face automat; apoi doar la apăsarea butonului
-function queue(){$('now').textContent=price($('pal').value==='mono')+' lei';$('nailsV').textContent=$('nails').value;$('linesV').textContent=$('lines').value;drawCrop();clearTimeout(timer);run++;
+function queue(){$('now').textContent=curPrice()+' lei';{const mono=$('pal').value==='mono',big=+$('lines').value>+CONFIG.pragFire;$('priceWhy').textContent=(mono?'Portret mono':$('once').checked?'Color, o singură trecere pe culoare':'Color, mai multe treceri pe culoare')+(big?' · +'+CONFIG.supraFire+' lei (peste '+CONFIG.pragFire+' de fire)':'')}$('nailsV').textContent=$('nails').value;$('linesV').textContent=$('lines').value;drawCrop();clearTimeout(timer);run++;
 if(!started){timer=setTimeout(generate,350);return}
 // după prima generare: marcăm previzualizarea ca depășită, fără să regenerăm singuri
 result=null;$('add').disabled=true;$('saveTxt').disabled=true;$('gen').disabled=false;$('genBar').classList.add('stale');
@@ -383,17 +384,17 @@ let cart=[];try{const s=JSON.parse(localStorage.getItem('artnode-cos'));if(Array
 const btn=(text,onclick,cls='alt')=>el('button',text,{type:'button',className:cls,onclick});
 function renderCart(){try{localStorage.setItem('artnode-cos',JSON.stringify(cart))}catch(e){}
 const n=cart.reduce((s,i)=>s+i.qty,0);$('count').textContent=n;$('done').hidden=true;$('checkout').hidden=!n;
-$('total').textContent=n?'Total: '+cart.reduce((s,i)=>s+i.qty*price(i.mono),0)+' lei':'';
+$('total').textContent=n?'Total: '+cart.reduce((s,i)=>s+i.qty*unit(i),0)+' lei':'';
 if(!n){$('items').replaceChildren(el('p','Coșul este gol. Creează un portret și apasă „Adaugă în coș”.'));return}
 $('items').replaceChildren(...cart.map((it,k)=>{const row=el('div','',{className:'item'}),info=el('div'),q=el('div','',{className:'qty'});
 const change=d=>{it.qty=Math.max(1,it.qty+d);renderCart()};
 const minus=btn('−',()=>change(-1)),plus=btn('+',()=>change(1));minus.setAttribute('aria-label','Scade cantitatea');plus.setAttribute('aria-label','Crește cantitatea');
 const img=btn('Salvează imaginea',async()=>save('artnode-portret-'+(k+1)+'.jpg',await(await fetch(it.img)).blob()));
 q.append(minus,el('b',it.qty),plus,btn('Șterge',()=>{cart.splice(k,1);renderCart()}),img);
-info.append(el('b','Portret '+(it.mono?'mono':'color')+', 61 cm'),el('div',price(it.mono)+' lei'),q);row.append(el('img','',{src:it.img,alt:'Portretul '+(k+1)}),info);return row}))}
+info.append(el('b','Portret '+(it.mono?'mono':'color')+', 61 cm'),el('div',unit(it)+' lei'),q);row.append(el('img','',{src:it.img,alt:'Portretul '+(k+1)}),info);return row}))}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2200)}
 $('add').onclick=()=>{if(!result)return;const c=document.createElement('canvas');c.width=c.height=600;c.getContext('2d').drawImage(board,0,0,600,600);
-cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,guide:$('guide').value,mono:result.mono,qty:1});renderCart();toast('Adăugat în coș');
+cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,guide:$('guide').value,mono:result.mono,unit:result.unit,qty:1});renderCart();toast('Adăugat în coș');
 const b=$('openCart');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
 $('openCart').onclick=()=>$('cart').showModal();$('closeCart').onclick=()=>$('cart').close();
 $('checkout').onsubmit=async e=>{e.preventDefault();
@@ -404,8 +405,8 @@ $('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rug�
 const payload={
   customer:{name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),address:$('cAddr').value.trim(),note:$('cNote').value.trim()},
   payment:$('cPayment').value,
-  items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:price(i.mono)})),
-  total:cart.reduce((sum,i)=>sum+i.qty*price(i.mono),0)
+  items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:unit(i)})),
+  total:cart.reduce((sum,i)=>sum+i.qty*unit(i),0)
 };
 try{
   const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
