@@ -1,0 +1,7 @@
+# Fișiere interne din repo: nu trebuie servite public.
+/CITESTE.txt   /  302
+/wrangler.toml /  302
+/schema.sql    /  302
+/migrare-2.sql /  302
+/_headers      /  302
+/_redirects    /  302

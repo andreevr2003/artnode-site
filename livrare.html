@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Livrare și plată — ArtNode</title>
+<meta name="description" content="Cum livrăm portretele din ață ArtNode (curier Nova Poshta), cât durează și cum poți plăti.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/pagina.css">
+</head>
+<body>
+<header><div class="wrap"><a href="/" aria-label="ArtNode, pagina principală"><img src="/logo.svg" alt="ArtNode" width="191" height="44"></a><a class="back" href="/">← Înapoi la magazin</a></div></header>
+<main class="wrap">
+<h1>Livrare și plată</h1>
+
+<h2>Termenul de execuție</h2>
+<p>Fiecare tablou se lucrează manual după confirmarea comenzii: <span data-cfg="termen" data-label="termenul de execuție"></span>. Te anunțăm pe email când tabloul este gata și când îl expediem.</p>
+
+<h2>Livrarea</h2>
+<dl>
+<dt>Curier</dt><dd><b>Nova Poshta</b>, în toată Republica Moldova</dd>
+<dt>Durata</dt><dd><span data-cfg="livrareTermen" data-label="termenul de livrare"></span> de la expediere</dd>
+<dt>Cost</dt><dd><span data-cfg="livrareCost" data-label="costul livrării"></span></dd>
+</dl>
+<div class="note"><p><b>Vrei altă metodă de livrare?</b> Scrie-o în câmpul „Observații” din coș (de exemplu ridicare personală sau altă firmă de curierat) și o stabilim împreună când confirmăm comanda.</p></div>
+<p>Tabloul se ambalează protejat pentru transport. Verifică coletul la primire, în prezența curierului, și anunță-ne în aceeași zi dacă observi deteriorări.</p>
+
+<h2>Plata</h2>
+<ul>
+<li><b>Numerar la livrare</b>: plătești curierului când primești coletul.</li>
+<li><b>Plată instant MIA</b>: după trimiterea comenzii vezi datele pentru plată; la detalii scrie numărul comenzii.</li>
+<li><b>Transfer bancar</b>: îți trimitem datele bancare când confirmăm comanda.</li>
+</ul>
+<p>Prețurile sunt în lei moldovenești (MDL). Costul livrării nu este inclus în prețul tabloului.</p>
+
+<h2>Întrebări</h2>
+<p>Ne găsești la <span data-cfg="email" data-label="email"></span><span data-if="telefon"> sau la telefon <span data-cfg="telefon"></span></span>. Condițiile complete sunt în <a href="/termeni.html">Termeni și condiții</a>.</p>
+</main>
+<footer><nav><a href="/termeni.html">Termeni și condiții</a><a href="/confidentialitate.html">Confidențialitate</a><a href="/livrare.html">Livrare și plată</a><a href="/#contact">Contact</a></nav>
+<p data-if="vanzator,idno"><span data-cfg="vanzator"></span> · IDNO <span data-cfg="idno"></span><span data-if="adresaJuridica"> · <span data-cfg="adresaJuridica"></span></span></p>
+<p>© <span data-year></span> ArtNode · Portrete din ață, Moldova</p></footer>
+<script src="/config.js"></script><script src="/pagina.js"></script>
+</body>
+</html>

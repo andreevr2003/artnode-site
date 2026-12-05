@@ -1,25 +1,43 @@
-// DATELE TALE. Modifică doar textul dintre ghilimele. Ce rămâne gol nu apare pe site.
+// DATELE TALE. Modifică doar textul dintre ghilimele. Ce rămâne gol nu apare pe site
+// (în paginile legale, câmpurile goale apar marcate „de completat”).
 window.ARTNODE = {
-  pretMono: "900",    // lei, portret mono 60 cm
-  pretColor: "1749",  // lei, portret color 60 cm
+  // --- PREȚURI (lei). Le folosește și serverul ca să verifice comenzile. ---
+  pretMono: "900",        // portret mono, 60 cm
+  pretColorUna: "1549",   // portret color, o singură trecere pe culoare
+  pretColorMulte: "1799", // portret color, mai multe treceri pe culoare
+  supraFire: "100",       // supliment peste pragul de fire
+  pragFire: "4000",       // de la câte fire se adaugă suplimentul
 
-  // --- CONTACT (apare în secțiunea „Contact” de pe site) ---
-  telefon: "",     // ex: "+373 60 000 000"
+  // --- VÂNZĂTORUL (obligatoriu pe site: Legea 284/2004 privind comerțul electronic) ---
+  vanzator: "",        // denumirea completă, ex: "Î.I. Nume Prenume" sau "ArtNode S.R.L."
+  idno: "",            // codul fiscal / IDNO (13 cifre)
+  adresaJuridica: "",  // adresa juridică, ex: "or. Chișinău, str. Exemplu 1, ap. 2"
+  telefon: "",         // ex: "+373 60 000 000" (apare și la Contact)
+  email: "",           // email public de contact, ex: "contact@artnode.md" (apare și la Contact)
+  autorizatie: "",     // opțional: licență / autorizație / patentă, dacă ai, ex: "Patenta nr. ... din ..."
+
+  // --- LIVRARE ȘI TERMENE ---
+  termen: "",          // termenul de execuție, ex: "7–10 zile lucrătoare de la confirmarea comenzii"
+  livrareCost: "",     // costul livrării Nova Poshta, ex: "conform tarifelor Nova Poshta, achitat la primire"
+  livrareTermen: "",   // cât durează livrarea, ex: "1–3 zile lucrătoare de la expediere"
+  garantie: "",        // garanție pentru defecte, ex: "12 luni" (lasă gol = termenul legal)
+  plata: "",           // text scurt la secțiunea Prețuri, ex: "Numerar la livrare, MIA sau transfer bancar"
+
+  // --- CONTACT / REȚELE (apar în secțiunea „Contact”) ---
   whatsapp: "",    // doar cifre, cu prefix: "37360000000"
   viber: "",       // doar cifre, cu prefix: "37360000000"
   telegram: "",    // nume de utilizator, fără @
   instagram: "",   // nume de utilizator, fără @
   tiktok: "",      // nume de utilizator, fără @
-  facebook: "",    // numele paginii, ex: "artnode.shop"
-  email: "",       // email public de contact, ex: "contact@artnode.shop"
+  facebook: "",    // numele paginii
 
-  // --- PLATA CU MIA (transfer instant; apare clientului după ce trimite comanda) ---
-  miaTelefon: "",      // numărul de telefon legat de contul tău MIA, ex: "+373 60 000 000"
-  miaIban: "",         // IBAN-ul contului, ex: "MD00XX0000000000000000"
-  miaBeneficiar: "",   // numele care apare la beneficiar, ex: "Nume Prenume"
+  // --- PLATA CU MIA (apare clientului după ce trimite comanda) ---
+  miaTelefon: "",      // numărul legat de contul MIA, ex: "+373 60 000 000"
+  miaIban: "",         // IBAN, ex: "MD00XX0000000000000000"
+  miaBeneficiar: "",   // numele beneficiarului
 
-  termen: "",      // ex: "5–7 zile de la confirmare"
-  livrare: "",     // ex: "Ridicare în Chișinău sau prin poștă"
-  plata: "",       // ex: "Numerar, MIA sau transfer bancar"
-  galerie: []      // fotografii ale lucrărilor tale: ["foto/1.jpg", "foto/2.jpg"]
+  // --- DATE PERSONALE ---
+  pastrareDate: "",    // cât păstrezi datele comenzilor, ex: "3 ani de la livrare"
+
+  galerie: []      // fotografii ale lucrărilor: ["foto/1.jpg", "foto/2.jpg"]
 };

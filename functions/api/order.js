@@ -17,6 +17,28 @@ function textToBase64(str) {
   return btoa(bin);
 }
 
+// Prețurile reale se citesc din config.js (același fișier pe care îl folosește pagina),
+// ca un client să nu poată trimite alt preț. Valorile de mai jos sunt doar rezervă.
+const PRICE_DEFAULTS = { pretMono: 900, pretColorUna: 1549, pretColorMulte: 1799, supraFire: 100 };
+async function loadPrices(env, request) {
+  const prices = { ...PRICE_DEFAULTS };
+  try {
+    const res = env.ASSETS ? await env.ASSETS.fetch(new URL("/config.js", request.url)) : null;
+    if (res && res.ok) {
+      const txt = await res.text();
+      for (const k of Object.keys(prices)) {
+        const m = txt.match(new RegExp("\\b" + k + "\\s*:\\s*[\"']?(\\d+)"));
+        if (m) prices[k] = Number(m[1]);
+      }
+    }
+  } catch (e) { console.error("config.js nu a putut fi citit:", e?.message); }
+  return prices;
+}
+function allowedPrices(p, mono) {
+  const base = mono ? [p.pretMono] : [p.pretColorUna, p.pretColorMulte];
+  return base.flatMap((b) => [b, b + p.supraFire]);
+}
+
 export async function onRequestPost({ request, env }) {
   const emailReady = mailReady(env) && !!env.ORDER_TO;
   if (!emailReady && !env.DB) return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
@@ -49,6 +71,14 @@ export async function onRequestPost({ request, env }) {
     (i.guide !== undefined && (typeof i.guide !== "string" || i.guide.length > MAX_GUIDE_CHARS))
   )) {
     return json({ error: "Unul dintre portrete nu este valid. Reîncarcă portretul în coș și încearcă din nou." }, 400);
+  }
+
+  if (data.acceptTerms !== true) {
+    return json({ error: "Bifează că ești de acord cu Termenii și condițiile." }, 400);
+  }
+  const prices = await loadPrices(env, request);
+  if (items.some((i) => !allowedPrices(prices, !!i.mono).includes(Math.round(Number(i.unitPrice))))) {
+    return json({ error: "Prețurile s-au actualizat. Reîncarcă pagina și adaugă din nou portretul în coș." }, 400);
   }
 
   const total = Number(data.total);

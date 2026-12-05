@@ -6,3 +6,5 @@
   Cache-Control: no-store
 /api/*
   Cache-Control: no-store
+/config.js
+  Cache-Control: no-cache

@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -106,7 +106,7 @@ select,textarea,input:not([type=range],[type=color],[type=checkbox],[type=file])
 .block>h2,#generator h2.title{font-size:30px;text-align:center}#generator>.muted{text-align:center;margin-bottom:6px}
 .price{display:block;font-size:30px;color:var(--accent);margin:6px 0}
 .grid.product{max-width:760px;margin:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.product li{text-align:center;padding:26px}.product a.btn{margin-top:12px}
-footer{border-top:0;text-align:center;color:#4d3426}
+footer{border-top:0;text-align:center;color:#4d3426}footer p{margin-top:6px}.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:6px}.legal a{color:inherit}.shipnote{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(166,61,69,.08);border:1px solid rgba(166,61,69,.25);font-size:13px;line-height:1.45}.shipnote a{color:var(--accent)}label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:400;line-height:1.4;margin-top:12px}label.agree input{position:static;opacity:1;width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--accent)}label.agree a{color:var(--accent)}
 /* coș */
 .cartbtn{padding:9px 16px;display:flex;gap:8px;align-items:center}
 #count{background:#fff8ee;color:var(--accent);border-radius:999px;min-width:22px;padding:0 6px;line-height:22px}
@@ -194,7 +194,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div id="intrebari" class="block faq"><h2>Întrebări frecvente</h2>
 <details><summary>Ce fotografie se potrivește cel mai bine?</summary><p>Un portret de aproape, cu lumină uniformă și fundal simplu. Fețele mici și grupurile mari își pierd detaliile în ață.</p></details>
 <details><summary>Tabloul va arăta exact ca pe ecran?</summary><p>Previzualizarea arată traseul firelor. Grosimea, nuanța și lumina din cameră pot schimba puțin aspectul tabloului real.</p></details>
-<details><summary>Ce se întâmplă cu fotografia mea?</summary><p>Prelucrarea are loc în browserul tău. Site-ul nu încarcă poza pe un server. O vedem doar dacă ne-o trimiți.</p></details>
+<details><summary>Ce se întâmplă cu fotografia mea?</summary><p>Previzualizarea se face în browserul tău: fotografia originală nu se trimite pe server. Când plasezi comanda, primim doar imaginea portretului din ață și schema firelor, ca să-l putem realiza. Detalii în <a href="/confidentialitate.html">Politica de confidențialitate</a>.</p></details>
 <details><summary>Pot alege culorile?</summary><p>Alegi între mono, culori vii și tonuri calde.</p></details></div>
 <div id="contact" class="block"><h2>Contact</h2><div class="links" id="contacts"></div></div>
 <dialog id="cart" aria-label="Coșul de cumpărături"><div class="drawer">
@@ -203,14 +203,17 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <form id="checkout"><label for="cName">Nume</label><input id="cName" required autocomplete="name">
 <label for="cPhone">Telefon</label><input id="cPhone" type="tel" required autocomplete="tel">
 <label for="cEmail">Email</label><input id="cEmail" type="email" required autocomplete="email" placeholder="nume@exemplu.com"><p class="muted">Pe acest email primești confirmarea și starea comenzii.</p>
-<label for="cAddr">Localitate și adresă</label><input id="cAddr" required autocomplete="street-address">
-<label for="cPayment">Metoda de plată</label><select id="cPayment" required><option value="Numerar la livrare">Numerar la livrare</option><option value="Plată instant MIA">Plată instant MIA</option><option value="Transfer bancar">Transfer bancar</option><option value="Plată online cu cardul (în curs de activare)" disabled>Plată online cu cardul (în curând)</option></select>
-<label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px"></textarea>
+<div class="shipnote"><b>Livrare prin curier Nova Poshta</b><span id="shipCost"></span>. Vrei altă metodă de livrare (de exemplu ridicare personală)? Scrie-o la „Observații” și o stabilim la confirmare. <a href="/livrare.html" target="_blank">Detalii</a></div>
+<label for="cAddr">Localitate și adresă (sau oficiul Nova Poshta)</label><input id="cAddr" required autocomplete="street-address" placeholder="ex. Chișinău, str. …, ap. … / oficiul nr. …">
+<label for="cPayment">Metoda de plată</label><select id="cPayment" required><option value="Numerar la livrare">Numerar la livrare</option><option value="Plată instant MIA">Plată instant MIA</option><option value="Transfer bancar">Transfer bancar</option></select>
+<label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px" placeholder="Altă metodă de livrare, ore convenabile pentru apel…"></textarea>
+<p class="muted" style="margin-top:10px">Portretul se face după fotografia ta, deci este un produs personalizat: dreptul de retragere de 14 zile nu se aplică (Codul civil, art. 1065). Poți anula gratuit până începem lucrul.</p>
+<label class="agree"><input type="checkbox" id="cTerms" required><span>Am citit și accept <a href="/termeni.html" target="_blank">Termenii și condițiile</a> și <a href="/confidentialitate.html" target="_blank">Politica de confidențialitate</a>.</span></label>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
 <div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
 <dialog id="lb" aria-label="Fotografie mărită"><img id="lbImg" alt=""><button class="alt" id="lbClose" type="button">Închide</button></dialog>
 <div id="toast" role="status" hidden></div>
-<footer class="muted">ArtNode · Portrete din ață, Moldova</footer>
+<footer class="muted"><nav class="legal"><a href="/termeni.html">Termeni și condiții</a><a href="/confidentialitate.html">Confidențialitate</a><a href="/livrare.html">Livrare și plată</a><a href="https://apcsp.gov.md" target="_blank" rel="noopener">Protecția consumatorilor</a></nav><p id="seller" hidden></p><p>© <span id="year"></span> ArtNode · Portrete din ață, Moldova</p></footer>
 </div>
 <script src="config.js"></script>
 <script>
@@ -226,7 +229,7 @@ const curPrice=()=>priceFor($('pal').value==='mono',$('once').checked,+$('lines'
 $('priceMono').textContent=priceFor(true,true,0)+' lei';$('priceColor').textContent='de la '+priceFor(false,true,0)+' lei';
 $('priceNote').textContent=priceFor(false,true,0)+' lei cu o singură trecere pe culoare, '+priceFor(false,false,0)+' lei cu mai multe treceri.';
 $('priceFire').textContent='Pentru mai mult de '+CONFIG.pragFire+' de fire se adaugă '+CONFIG.supraFire+' lei, indiferent de culori și setări.';
-$('terms').replaceChildren(...[['Termen',CONFIG.termen],['Livrare',CONFIG.livrare],['Plată',CONFIG.plata]].filter(x=>x[1]).map(([t,v])=>{const li=el('li',v);li.prepend(el('b',t));return li}));
+$('terms').replaceChildren(...[['Termen',CONFIG.termen],['Livrare','Curier Nova Poshta'+(CONFIG.livrareTermen?', '+CONFIG.livrareTermen:'')+(CONFIG.livrareCost?' · '+CONFIG.livrareCost:'')],['Plată',CONFIG.plata||'Numerar la livrare, MIA sau transfer bancar']].filter(x=>x[1]).map(([t,v])=>{const li=el('li',v);li.prepend(el('b',t));return li}));
 function showGallery(list){if(!list.length)return;$('galerie').hidden=false;$('navGal').hidden=false;
 $('photos').replaceChildren(...list.map((it,i)=>{const im=el('img','',{src:it.src,alt:it.alt||'Portret din ață '+(i+1),loading:'lazy',tabIndex:0});
 const openIt=()=>{$('lbImg').src=it.src;$('lbImg').alt=im.alt;$('lb').showModal()};im.onclick=openIt;im.onkeydown=e=>{if(e.key==='Enter')openIt()};return im}))}
@@ -244,6 +247,8 @@ if(!order&&CONFIG.telefon)list.push(el('a',CONFIG.telefon,{href:'tel:'+CONFIG.te
 if(!order&&CONFIG.email)list.push(el('a',CONFIG.email,{href:'mailto:'+CONFIG.email}));
 box.replaceChildren(...list);if(!order&&!list.length)box.textContent='Datele de contact vor apărea în curând.'}
 links($('contacts'));
+$('year').textContent=new Date().getFullYear();if(CONFIG.livrareCost)$('shipCost').textContent=' ('+CONFIG.livrareCost+')';
+if(CONFIG.vanzator&&CONFIG.idno){$('seller').textContent=CONFIG.vanzator+' · IDNO '+CONFIG.idno+(CONFIG.adresaJuridica?' · '+CONFIG.adresaJuridica:'');$('seller').hidden=false}
 (function(){const g=$('art').getContext('2d'),N=200,P=i=>{const a=i/N*2*Math.PI+Math.PI;return[380+360*Math.cos(a),380+360*Math.sin(a)]};
 const L=[];[['#5a2f1a',2],['#a63d45',3]].forEach(([c,k])=>{for(let i=0;i<N;i++)L.push([c,i,i*k%N])});
 g.fillStyle='#7b5a42';for(let i=0;i<N;i++){g.beginPath();g.arc(...P(i),3,0,7);g.fill()}
@@ -404,7 +409,7 @@ const original=submit.textContent;submit.disabled=true;submit.textContent='Se tr
 $('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rugăm să nu închizi pagina.';$('send').replaceChildren();$('payInfo').textContent='';
 const payload={
   customer:{name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),address:$('cAddr').value.trim(),note:$('cNote').value.trim()},
-  payment:$('cPayment').value,
+  payment:$('cPayment').value,acceptTerms:$('cTerms').checked,
   items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:unit(i)})),
   total:cart.reduce((sum,i)=>sum+i.qty*unit(i),0)
 };
