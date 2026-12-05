@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact — ArtNode</title>
+<meta name="description" content="Cum ne contactezi: telefon, email și rețele sociale ArtNode.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/pagina.css">
+</head>
+<body>
+<header><div class="wrap"><a href="/" aria-label="ArtNode, pagina principală"><img src="/logo.svg" alt="ArtNode" width="191" height="44"></a><nav class="site"><a href="/#generator">Creează portret</a><a href="/galerie.html">Galerie</a><a href="/despre.html">Despre noi</a><a href="/intrebari.html">Întrebări</a><a href="/contact.html">Contact</a></nav><a class="cart" href="/#cos">Coș <span data-cart>0</span></a></div></header>
+<main class="wrap">
+<h1>Contact</h1>
+<p class="lead">Ai o întrebare despre fotografie, culori sau o comandă? Scrie-ne sau sună-ne.</p>
+<dl>
+<dt data-if="telefon">Telefon</dt><dd data-if="telefon"><a data-href-tel><span data-cfg="telefon"></span></a></dd>
+<dt data-if="email">Email</dt><dd data-if="email"><a data-href-mail><span data-cfg="email"></span></a></dd>
+</dl>
+<div class="links" data-social></div>
+<p class="muted">Pentru o comandă existentă, scrie-ne și numărul comenzii.</p>
+<h2>Datele firmei</h2>
+<dl>
+<dt>Vânzător</dt><dd><span data-cfg="vanzator" data-label="denumirea vânzătorului"></span></dd>
+<dt>IDNO</dt><dd><span data-cfg="idno" data-label="IDNO"></span></dd>
+<dt>Adresa</dt><dd><span data-cfg="adresaJuridica" data-label="adresa juridică"></span></dd>
+</dl>
+<p class="cta"><a class="btn" href="/#generator">Creează-ți portretul</a></p>
+</main>
+<footer><nav><a href="/termeni.html">Termeni și condiții</a><a href="/confidentialitate.html">Confidențialitate</a><a href="/livrare.html">Livrare și plată</a><a href="/contact.html">Contact</a><a href="https://apcsp.gov.md" target="_blank" rel="noopener">Protecția consumatorilor</a></nav>
+<p data-if="vanzator,idno"><span data-cfg="vanzator"></span> · IDNO <span data-cfg="idno"></span><span data-if="adresaJuridica"> · <span data-cfg="adresaJuridica"></span></span></p>
+<p>© <span data-year></span> ArtNode · Portrete din ață, Moldova</p></footer>
+<script src="/config.js"></script><script src="/pagina.js"></script>
+</body>
+</html>

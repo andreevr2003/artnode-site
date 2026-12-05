@@ -136,7 +136,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 @media(max-width:760px){.grid.product{grid-template-columns:minmax(0,1fr)}.hero{text-align:center}.hero p{margin-inline:auto}header .wrap{gap:6px}nav{order:3;width:100%}}
 </style>
 <header><div class="wrap"><a class="logo" href="#" aria-label="ArtNode, pagina principală"><img src="/logo.svg" alt="ArtNode" width="191" height="44"></a>
-<nav><a href="#generator">Previzualizare</a><a id="navGal" href="#galerie" hidden>Galerie</a><a href="#cum">Cum comanzi</a><a href="#preturi">Preț</a><a href="#intrebari">Întrebări</a><a href="#contact">Contact</a></nav><button class="cartbtn" id="openCart">Coș <span id="count">0</span></button></div></header>
+<nav><a href="#generator">Creează portret</a><a href="#preturi">Prețuri</a><a href="/galerie.html">Galerie</a><a href="/despre.html">Despre noi</a><a href="/intrebari.html">Întrebări</a><a href="/contact.html">Contact</a></nav><button class="cartbtn" id="openCart">Coș <span id="count">0</span></button></div></header>
 <div class="wrap">
 <div class="hero"><div><span class="eyebrow">Lucrat manual în Moldova</span><h1>Chipul drag, <em>țesut din ață</em></h1>
 <p>Portrete pe cuie făcute după fotografia ta. Încarcă poza, vezi cum prinde contur fir cu fir și comandă tabloul gata făcut.</p>
@@ -190,13 +190,6 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div id="preturi" class="block"><h2>Prețuri</h2><ul class="grid product">
 <li><b>Portret mono, 60 cm</b><span class="price" id="priceMono"></span>Ață neagră, după fotografia ta.<br><a class="btn" href="#generator">Creează-l pe al tău</a></li>
 <li><b>Portret color, 60 cm</b><span class="price" id="priceColor"></span>Culori vii sau tonuri calde.<br><span id="priceNote"></span><br><a class="btn" href="#generator">Creează-l pe al tău</a></li></ul><p class="muted" id="priceFire" style="margin-top:12px"></p><ul class="grid" id="terms" style="margin-top:20px"></ul></div>
-<div class="block" id="galerie" hidden><h2>Lucrările noastre</h2><div class="grid gal" id="photos"></div></div>
-<div id="intrebari" class="block faq"><h2>Întrebări frecvente</h2>
-<details><summary>Ce fotografie se potrivește cel mai bine?</summary><p>Un portret de aproape, cu lumină uniformă și fundal simplu. Fețele mici și grupurile mari își pierd detaliile în ață.</p></details>
-<details><summary>Tabloul va arăta exact ca pe ecran?</summary><p>Previzualizarea arată traseul firelor. Grosimea, nuanța și lumina din cameră pot schimba puțin aspectul tabloului real.</p></details>
-<details><summary>Ce se întâmplă cu fotografia mea?</summary><p>Previzualizarea se face în browserul tău: fotografia originală nu se trimite pe server. Când plasezi comanda, primim doar imaginea portretului din ață și schema firelor, ca să-l putem realiza. Detalii în <a href="/confidentialitate.html">Politica de confidențialitate</a>.</p></details>
-<details><summary>Pot alege culorile?</summary><p>Alegi între mono, culori vii și tonuri calde.</p></details></div>
-<div id="contact" class="block"><h2>Contact</h2><div class="links" id="contacts"></div></div>
 <dialog id="cart" aria-label="Coșul de cumpărături"><div class="drawer">
 <div class="top"><h2>Coșul tău</h2><button class="alt" id="closeCart">Închide</button></div>
 <div id="items" style="display:flex;flex-direction:column;gap:10px"></div><div id="total"></div>
@@ -211,9 +204,8 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <label class="agree"><input type="checkbox" id="cTerms" required><span>Am citit și accept <a href="/termeni.html" target="_blank">Termenii și condițiile</a> și <a href="/confidentialitate.html" target="_blank">Politica de confidențialitate</a>.</span></label>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
 <div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
-<dialog id="lb" aria-label="Fotografie mărită"><img id="lbImg" alt=""><button class="alt" id="lbClose" type="button">Închide</button></dialog>
 <div id="toast" role="status" hidden></div>
-<footer class="muted"><nav class="legal"><a href="/termeni.html">Termeni și condiții</a><a href="/confidentialitate.html">Confidențialitate</a><a href="/livrare.html">Livrare și plată</a><a href="https://apcsp.gov.md" target="_blank" rel="noopener">Protecția consumatorilor</a></nav><p id="seller" hidden></p><p>© <span id="year"></span> ArtNode · Portrete din ață, Moldova</p></footer>
+<footer class="muted"><nav class="legal"><a href="/termeni.html">Termeni și condiții</a><a href="/confidentialitate.html">Confidențialitate</a><a href="/livrare.html">Livrare și plată</a><a href="/contact.html">Contact</a><a href="https://apcsp.gov.md" target="_blank" rel="noopener">Protecția consumatorilor</a></nav><p id="seller" hidden></p><p>© <span id="year"></span> ArtNode · Portrete din ață, Moldova</p></footer>
 </div>
 <script src="config.js"></script>
 <script>
@@ -230,23 +222,6 @@ $('priceMono').textContent=priceFor(true,true,0)+' lei';$('priceColor').textCont
 $('priceNote').textContent=priceFor(false,true,0)+' lei cu o singură trecere pe culoare, '+priceFor(false,false,0)+' lei cu mai multe treceri.';
 $('priceFire').textContent='Pentru mai mult de '+CONFIG.pragFire+' de fire se adaugă '+CONFIG.supraFire+' lei, indiferent de culori și setări.';
 $('terms').replaceChildren(...[['Termen',CONFIG.termen],['Livrare','Curier Nova Poshta'+(CONFIG.livrareTermen?', '+CONFIG.livrareTermen:'')+(CONFIG.livrareCost?' · '+CONFIG.livrareCost:'')],['Plată',CONFIG.plata||'Numerar la livrare, MIA sau transfer bancar']].filter(x=>x[1]).map(([t,v])=>{const li=el('li',v);li.prepend(el('b',t));return li}));
-function showGallery(list){if(!list.length)return;$('galerie').hidden=false;$('navGal').hidden=false;
-$('photos').replaceChildren(...list.map((it,i)=>{const im=el('img','',{src:it.src,alt:it.alt||'Portret din ață '+(i+1),loading:'lazy',tabIndex:0});
-const openIt=()=>{$('lbImg').src=it.src;$('lbImg').alt=im.alt;$('lb').showModal()};im.onclick=openIt;im.onkeydown=e=>{if(e.key==='Enter')openIt()};return im}))}
-const fromConfig=CONFIG.galerie.map(src=>({src}));showGallery(fromConfig);
-fetch('/api/gallery').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items&&d.items.length)showGallery([...d.items.map(i=>({src:'/api/gallery/image?id='+i.id,alt:i.title})),...fromConfig])}).catch(()=>{});
-$('lbClose').onclick=()=>$('lb').close();$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').close()};
-function links(box,order){const list=[],out={target:'_blank',rel:'noopener'};
-if(CONFIG.whatsapp)list.push(el('a','WhatsApp',{...out,href:'https://wa.me/'+CONFIG.whatsapp+(order?'?text='+encodeURIComponent(order):'')}));
-if(CONFIG.telegram)list.push(el('a','Telegram',{...out,href:'https://t.me/'+CONFIG.telegram}));
-if(CONFIG.viber)list.push(el('a','Viber',{...out,href:'viber://chat?number=%2B'+CONFIG.viber.replace(/\D/g,'')}));
-if(CONFIG.instagram)list.push(el('a','Instagram',{...out,href:'https://instagram.com/'+CONFIG.instagram}));
-if(CONFIG.tiktok)list.push(el('a','TikTok',{...out,href:'https://tiktok.com/@'+CONFIG.tiktok}));
-if(CONFIG.facebook)list.push(el('a','Facebook',{...out,href:'https://facebook.com/'+CONFIG.facebook}));
-if(!order&&CONFIG.telefon)list.push(el('a',CONFIG.telefon,{href:'tel:'+CONFIG.telefon.replace(/\s/g,'')}));
-if(!order&&CONFIG.email)list.push(el('a',CONFIG.email,{href:'mailto:'+CONFIG.email}));
-box.replaceChildren(...list);if(!order&&!list.length)box.textContent='Datele de contact vor apărea în curând.'}
-links($('contacts'));
 $('year').textContent=new Date().getFullYear();if(CONFIG.livrareCost)$('shipCost').textContent=' ('+CONFIG.livrareCost+')';
 if(CONFIG.vanzator&&CONFIG.idno){$('seller').textContent=CONFIG.vanzator+' · IDNO '+CONFIG.idno+(CONFIG.adresaJuridica?' · '+CONFIG.adresaJuridica:'');$('seller').hidden=false}
 (function(){const g=$('art').getContext('2d'),N=200,P=i=>{const a=i/N*2*Math.PI+Math.PI;return[380+360*Math.cos(a),380+360*Math.sin(a)]};
@@ -428,6 +403,7 @@ try{
 $('done').scrollIntoView({block:'nearest'});
 };
 renderCart();
+if(location.hash==='#cos'&&cart.length)$('cart').showModal();
 async function save(filename,blob){try{if(dl){const d=await dl;if(d)await d.save({filename,data:blob})}
 else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
 catch(e){if(e.code!=='declined')$('saveMsg').textContent='Salvarea nu a reușit. Deschide „Vezi conținutul fișierului” și copiază pașii.'}}

@@ -9,19 +9,19 @@ window.ARTNODE = {
   pragFire: "4000",       // de la câte fire se adaugă suplimentul
 
   // --- VÂNZĂTORUL (obligatoriu pe site: Legea 284/2004 privind comerțul electronic) ---
-  vanzator: "",        // denumirea completă, ex: "Î.I. Nume Prenume" sau "ArtNode S.R.L."
-  idno: "",            // codul fiscal / IDNO (13 cifre)
-  adresaJuridica: "",  // adresa juridică, ex: "or. Chișinău, str. Exemplu 1, ap. 2"
-  telefon: "",         // ex: "+373 60 000 000" (apare și la Contact)
-  email: "",           // email public de contact, ex: "contact@artnode.md" (apare și la Contact)
+  vanzator: "Întreprinzător individual ANDREEV ROMAN",        // denumirea completă, ex: "Î.I. Nume Prenume" sau "ArtNode S.R.L."
+  idno: "1026023005009",            // codul fiscal / IDNO (13 cifre)
+  adresaJuridica: "s. Zahareuca, r-nul Telenești, Republica Moldova",  // adresa juridică, ex: "or. Chișinău, str. Exemplu 1, ap. 2"
+  telefon: "078 135 007",         // ex: "+373 60 000 000" (apare și la Contact)
+  email: "andreevr2003@gmail.com",           // email public de contact, ex: "contact@artnode.md" (apare și la Contact)
   autorizatie: "",     // opțional: licență / autorizație / patentă, dacă ai, ex: "Patenta nr. ... din ..."
 
   // --- LIVRARE ȘI TERMENE ---
-  termen: "",          // termenul de execuție, ex: "7–10 zile lucrătoare de la confirmarea comenzii"
-  livrareCost: "",     // costul livrării Nova Poshta, ex: "conform tarifelor Nova Poshta, achitat la primire"
-  livrareTermen: "",   // cât durează livrarea, ex: "1–3 zile lucrătoare de la expediere"
-  garantie: "",        // garanție pentru defecte, ex: "12 luni" (lasă gol = termenul legal)
-  plata: "",           // text scurt la secțiunea Prețuri, ex: "Numerar la livrare, MIA sau transfer bancar"
+  termen: "5–10 zile lucrătoare de la confirmarea comenzii",          // termenul de execuție, ex: "7–10 zile lucrătoare de la confirmarea comenzii"
+  livrareCost: "gratuită",     // ex: "gratuită" sau "conform tarifelor Nova Poshta"
+  livrareTermen: "1–3 zile lucrătoare",   // cât durează livrarea, ex: "1–3 zile lucrătoare de la expediere"
+  garantie: "12 luni",        // garanție pentru defecte, ex: "12 luni" (lasă gol = termenul legal)
+  plata: "Numerar la livrare, MIA sau transfer bancar",           // text scurt la secțiunea Prețuri, ex: "Numerar la livrare, MIA sau transfer bancar"
 
   // --- CONTACT / REȚELE (apar în secțiunea „Contact”) ---
   whatsapp: "",    // doar cifre, cu prefix: "37360000000"
@@ -37,7 +37,7 @@ window.ARTNODE = {
   miaBeneficiar: "",   // numele beneficiarului
 
   // --- DATE PERSONALE ---
-  pastrareDate: "",    // cât păstrezi datele comenzilor, ex: "3 ani de la livrare"
+  pastrareDate: "3 ani de la livrare",    // cât păstrezi datele comenzilor, ex: "3 ani de la livrare"
 
   galerie: []      // fotografii ale lucrărilor: ["foto/1.jpg", "foto/2.jpg"]
 };
