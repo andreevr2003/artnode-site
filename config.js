@@ -1,7 +1,7 @@
 // DATELE TALE. Modifică doar textul dintre ghilimele. Ce rămâne gol nu apare pe site.
 window.ARTNODE = {
-  pretMono: "900",    // lei, portret mono 61 cm
-  pretColor: "1749",  // lei, portret color 61 cm
+  pretMono: "900",    // lei, portret mono 60 cm
+  pretColor: "1749",  // lei, portret color 60 cm
 
   // --- CONTACT (apare în secțiunea „Contact” de pe site) ---
   telefon: "",     // ex: "+373 60 000 000"

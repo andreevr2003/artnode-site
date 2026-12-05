@@ -26,7 +26,7 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-block:12px}
-.logo{font:600 18px 'Playfair Display',Georgia,serif}.logo span{color:var(--accent)}
+.logo{font:600 18px 'Playfair Display',Georgia,serif}.logo{display:flex;align-items:center;text-decoration:none}.logo img{display:block;height:44px;width:auto}
 nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--fg);text-decoration:none;font-weight:600;font-size:14px}nav a:hover{color:var(--accent)}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding-block:32px}
 .hero h1{font-size:clamp(28px,5.5vw,50px);margin-bottom:16px}.hero p{font-size:17px;max-width:52ch}
@@ -135,7 +135,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media(max-width:760px){.grid.product{grid-template-columns:minmax(0,1fr)}.hero{text-align:center}.hero p{margin-inline:auto}header .wrap{gap:6px}nav{order:3;width:100%}}
 </style>
-<header><div class="wrap"><div class="logo">artnode<span>.shop</span></div>
+<header><div class="wrap"><a class="logo" href="#" aria-label="ArtNode, pagina principală"><img src="/logo.svg" alt="ArtNode" width="191" height="44"></a>
 <nav><a href="#generator">Previzualizare</a><a id="navGal" href="#galerie" hidden>Galerie</a><a href="#cum">Cum comanzi</a><a href="#preturi">Preț</a><a href="#intrebari">Întrebări</a><a href="#contact">Contact</a></nav><button class="cartbtn" id="openCart">Coș <span id="count">0</span></button></div></header>
 <div class="wrap">
 <div class="hero"><div><span class="eyebrow">Lucrat manual în Moldova</span><h1>Chipul drag, <em>țesut din ață</em></h1>
@@ -166,8 +166,8 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div class="bar"><div id="fill"></div></div><p class="muted" id="status" role="status"></p></div>
 <section>
 <h2>Detaliile tabloului</h2>
-<input type="hidden" id="size" value="610"><input type="hidden" id="nails" value="250">
-<p id="specs"><b>Diametru:</b> 61 cm · <b>Cuie:</b> <span id="nailsV">250</span></p>
+<input type="hidden" id="size" value="600"><input type="hidden" id="nails" value="240">
+<p id="specs"><b>Diametru:</b> 60 cm · <b>Cuie:</b> <span id="nailsV">240</span></p>
 <table><thead><tr><th>Ață</th><th>Fire</th><th>Lungime aprox.</th></tr></thead><tbody id="mix"></tbody></table>
 <textarea id="order" readonly hidden></textarea>
 <span class="price" id="now"></span><p class="muted" id="priceWhy"></p>
@@ -188,8 +188,8 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <li><b>Ajustezi portretul</b>Schimbi încadrarea și culorile aței până îți place.</li>
 <li><b>Comanzi din coș</b>Adaugi portretul în coș, completezi datele și ne trimiți comanda împreună cu imaginea.</li></ol></div>
 <div id="preturi" class="block"><h2>Prețuri</h2><ul class="grid product">
-<li><b>Portret mono, 61 cm</b><span class="price" id="priceMono"></span>Ață neagră, după fotografia ta.<br><a class="btn" href="#generator">Creează-l pe al tău</a></li>
-<li><b>Portret color, 61 cm</b><span class="price" id="priceColor"></span>Culori vii sau tonuri calde.<br><span id="priceNote"></span><br><a class="btn" href="#generator">Creează-l pe al tău</a></li></ul><p class="muted" id="priceFire" style="margin-top:12px"></p><ul class="grid" id="terms" style="margin-top:20px"></ul></div>
+<li><b>Portret mono, 60 cm</b><span class="price" id="priceMono"></span>Ață neagră, după fotografia ta.<br><a class="btn" href="#generator">Creează-l pe al tău</a></li>
+<li><b>Portret color, 60 cm</b><span class="price" id="priceColor"></span>Culori vii sau tonuri calde.<br><span id="priceNote"></span><br><a class="btn" href="#generator">Creează-l pe al tău</a></li></ul><p class="muted" id="priceFire" style="margin-top:12px"></p><ul class="grid" id="terms" style="margin-top:20px"></ul></div>
 <div class="block" id="galerie" hidden><h2>Lucrările noastre</h2><div class="grid gal" id="photos"></div></div>
 <div id="intrebari" class="block faq"><h2>Întrebări frecvente</h2>
 <details><summary>Ce fotografie se potrivește cel mai bine?</summary><p>Un portret de aproape, cu lumină uniformă și fundal simplu. Fețele mici și grupurile mari își pierd detaliile în ață.</p></details>
@@ -210,11 +210,11 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div id="done" hidden><p id="orderStatus" role="status"></p><p id="payInfo" style="margin-top:8px"></p><textarea id="final" readonly aria-label="Detaliile comenzii" hidden></textarea><div class="links" id="send" style="margin-top:10px"></div></div></div></dialog>
 <dialog id="lb" aria-label="Fotografie mărită"><img id="lbImg" alt=""><button class="alt" id="lbClose" type="button">Închide</button></dialog>
 <div id="toast" role="status" hidden></div>
-<footer class="muted">artnode.shop · Portrete din ață, Moldova</footer>
+<footer class="muted">ArtNode · Portrete din ață, Moldova</footer>
 </div>
 <script src="config.js"></script>
 <script>
-const CONFIG=Object.assign({nume:"artnode.shop",pretMono:"900",pretColorUna:"1549",pretColorMulte:"1799",supraFire:"100",pragFire:"4000",galerie:[]},window.ARTNODE);
+const CONFIG=Object.assign({nume:"ArtNode",pretMono:"900",pretColorUna:"1549",pretColorMulte:"1799",supraFire:"100",pragFire:"4000",galerie:[]},window.ARTNODE);
 const $=id=>document.getElementById(id), G=360, B=1080;
 const crop=$('crop'),cx=crop.getContext('2d'),board=$('board'),bx=board.getContext('2d');
 let img,pos={x:0,y:0},run=0,timer,result;
@@ -391,7 +391,7 @@ const change=d=>{it.qty=Math.max(1,it.qty+d);renderCart()};
 const minus=btn('−',()=>change(-1)),plus=btn('+',()=>change(1));minus.setAttribute('aria-label','Scade cantitatea');plus.setAttribute('aria-label','Crește cantitatea');
 const img=btn('Salvează imaginea',async()=>save('artnode-portret-'+(k+1)+'.jpg',await(await fetch(it.img)).blob()));
 q.append(minus,el('b',it.qty),plus,btn('Șterge',()=>{cart.splice(k,1);renderCart()}),img);
-info.append(el('b','Portret '+(it.mono?'mono':'color')+', 61 cm'),el('div',unit(it)+' lei'),q);row.append(el('img','',{src:it.img,alt:'Portretul '+(k+1)}),info);return row}))}
+info.append(el('b','Portret '+(it.mono?'mono':'color')+', 60 cm'),el('div',unit(it)+' lei'),q);row.append(el('img','',{src:it.img,alt:'Portretul '+(k+1)}),info);return row}))}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2200)}
 $('add').onclick=()=>{if(!result)return;const c=document.createElement('canvas');c.width=c.height=600;c.getContext('2d').drawImage(board,0,0,600,600);
 cart.push({img:c.toDataURL('image/jpeg',.85),summary:$('order').value,guide:$('guide').value,mono:result.mono,unit:result.unit,qty:1});renderCart();toast('Adăugat în coș');
