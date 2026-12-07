@@ -13,7 +13,7 @@ window.ARTNODE = {
   idno: "1026023005009",            // codul fiscal / IDNO (13 cifre)
   adresaJuridica: "s. Zahareuca, r-nul Telenești, Republica Moldova",  // adresa juridică, ex: "or. Chișinău, str. Exemplu 1, ap. 2"
   telefon: "078 135 007",         // ex: "+373 60 000 000" (apare și la Contact)
-  email: "andreevr2003@gmail.com",           // email public de contact, ex: "contact@artnode.md" (apare și la Contact)
+  email: "contact@artnode.md",           // email public de contact, ex: "contact@artnode.md" (apare și la Contact)
   autorizatie: "",     // opțional: licență / autorizație / patentă, dacă ai, ex: "Patenta nr. ... din ..."
 
   // --- LIVRARE ȘI TERMENE ---
