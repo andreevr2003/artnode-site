@@ -213,7 +213,7 @@ function view(v){$('ordersView').hidden=v!=='orders';$('galleryView').hidden=v!=
 $('vOrders').onclick=()=>view('orders');$('vGallery').onclick=()=>view('gallery');$('vWait').onclick=()=>view('wait');
 
 // ---- lista de așteptare
-const post=(body)=>api('/api/admin/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const wPost=(body)=>api('/api/admin/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function loadWait(){
   try{const d=await api('/api/admin/waitlist');
     $('wActive').textContent=d.active;$('wUnsub').textContent=d.total-d.active;
@@ -228,9 +228,9 @@ async function loadWait(){
 $('wRefresh').onclick=loadWait;
 const wText=()=>({subject:$('wSubj').value.trim(),body:$('wBody').value.trim()});
 $('wTest').onclick=async()=>{const t=wText();if(!t.subject||!t.body)return toast('Scrie subiectul și textul.');
-  $('wTest').disabled=true;try{await post({action:'test',...t});toast('Testul a fost trimis pe emailul tău (ORDER_TO).')}catch(e){if(e.message!=='auth')toast(e.message)}finally{$('wTest').disabled=false}};
+  $('wTest').disabled=true;try{await wPost({action:'test',...t});toast('Testul a fost trimis pe emailul tău (ORDER_TO).')}catch(e){if(e.message!=='auth')toast(e.message)}finally{$('wTest').disabled=false}};
 async function sendAll(cid){const info=$('wInfo');$('wSend').disabled=true;
-  try{for(;;){info.textContent='Se trimite…';const r=await post({action:'send',campaign:cid});
+  try{for(;;){info.textContent='Se trimite…';const r=await wPost({action:'send',campaign:cid});
       if(!r.remaining){info.textContent='Gata: anunțul a ajuns la toată lista.';break}
       info.textContent=`Trimis ${r.sent}, mai rămân ${r.remaining}…`}
   }catch(e){if(e.message!=='auth'){info.textContent='';toast(e.message)}}
@@ -238,7 +238,7 @@ async function sendAll(cid){const info=$('wInfo');$('wSend').disabled=true;
 $('wSend').onclick=async()=>{const t=wText();if(!t.subject||!t.body)return toast('Scrie subiectul și textul.');
   const n=$('wActive').textContent;
   if(!confirm(`Trimit anunțul „${t.subject}” la toți cei ${n} înscriși activi? Nu se poate anula.`))return;
-  try{const c=await post({action:'create',...t});await sendAll(c.campaign)}catch(e){if(e.message!=='auth')toast(e.message)}};
+  try{const c=await wPost({action:'create',...t});await sendAll(c.campaign)}catch(e){if(e.message!=='auth')toast(e.message)}};
 
 // ---- galerie
 async function loadGallery(){

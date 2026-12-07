@@ -25,6 +25,11 @@
   // numărul de portrete din coș (coșul e pe pagina principală)
   let n = 0; try { const c = JSON.parse(localStorage.getItem('artnode-cos')); if (Array.isArray(c)) n = c.reduce((s, i) => s + (+i?.qty || 1), 0); } catch (e) {}
   document.querySelectorAll('[data-cart]').forEach((el) => { el.textContent = n; });
+  // modul așteptare (config.js: modAsteptare: "da"): fără coș, linkurile spre pagina principală duc la /asteptare
+  if (val('modAsteptare') === 'da') {
+    document.querySelectorAll('a.cart').forEach((a) => a.remove());
+    document.querySelectorAll('a[href="/"], a[href^="/#"]').forEach((a) => { a.href = '/asteptare' + a.getAttribute('href').slice(1); });
+  }
   // pagina curentă în meniu
   const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
   document.querySelectorAll('nav.site a').forEach((a) => { if (a.getAttribute('href').replace(/\.html$/, '') === here) a.setAttribute('aria-current', 'page'); });

@@ -1,4 +1,5 @@
 import { esc as escapeHtml, isEmail, mailReady, sendMail, confirmationMail } from "../_lib/mail.js";
+import { waitMode } from "../_lib/site.js";
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_GUIDE_CHARS = 600000;
@@ -57,6 +58,7 @@ async function tooManyOrders(env, request) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (await waitMode(env, request)) return json({ error: "Comenzile se deschid în curând. Înscrie-te pe artnode.md/asteptare și te anunțăm." }, 503);
   const emailReady = mailReady(env) && !!env.ORDER_TO;
   if (!emailReady && !env.DB) return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
 

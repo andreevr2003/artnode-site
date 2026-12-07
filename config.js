@@ -1,6 +1,11 @@
 // DATELE TALE. Modifică doar textul dintre ghilimele. Ce rămâne gol nu apare pe site
 // (în paginile legale, câmpurile goale apar marcate „de completat”).
 window.ARTNODE = {
+  // --- LANSARE ---
+  // "da" = comenzile sunt închise: artnode.md duce la pagina de așteptare (/asteptare: generator gratuit + înscriere pe listă),
+  //        coșul dispare și serverul refuză comenzile. La lansare scrie "" (gol) și comenzile se deschid.
+  modAsteptare: "da",
+
   // --- PREȚURI (lei). Le folosește și serverul ca să verifice comenzile. ---
   pretMono: "900",        // portret mono, 60 cm
   pretColorUna: "1549",   // portret color, o singură trecere pe culoare
