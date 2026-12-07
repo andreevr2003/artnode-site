@@ -60,6 +60,10 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
 .gal button{padding:6px 10px;font-size:13px}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}.chk input{width:18px;height:18px;accent-color:var(--accent)}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--on);padding:10px 16px;border-radius:8px;font-weight:700;z-index:9;max-width:90vw}
+.wstats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.wstats .card{flex:1 1 140px}.wstats b{display:block;font-size:28px;line-height:1.1}
+.wcomp label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}.wcomp input,.wcomp textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fffaf2;color:var(--fg);font:inherit}
+.wcomp textarea{min-height:170px;resize:vertical}.wrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.wtable{width:100%;border-collapse:collapse;font-size:14px}.wtable td,.wtable th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.wtable tr.off{opacity:.5}
 </style>
 </head>
 <body>
@@ -73,7 +77,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
 </form>
 
 <div id="app" hidden>
-  <div class="views"><button type="button" id="vOrders" aria-pressed="true">Comenzi</button><button type="button" id="vGallery" aria-pressed="false">Galerie</button></div>
+  <div class="views"><button type="button" id="vOrders" aria-pressed="true">Comenzi</button><button type="button" id="vGallery" aria-pressed="false">Galerie</button><button type="button" id="vWait" aria-pressed="false">Așteptare</button></div>
   <div id="ordersView">
   <div class="top">
     <h1>Comenzi</h1>
@@ -95,6 +99,21 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
       <span class="muted" id="gInfo" style="margin-left:8px"></span>
     </div>
     <div class="gal" id="gList"></div>
+  </div>
+  <div id="waitView" hidden>
+    <div class="top"><h1>Lista de așteptare</h1><div class="row"><a class="alt" href="/api/admin/waitlist?format=csv">Descarcă CSV</a><a class="alt" href="/asteptare" target="_blank" rel="noopener">Vezi pagina</a><button class="alt" type="button" id="wRefresh">Reîncarcă</button></div></div>
+    <p class="muted" style="margin:-6px 0 12px">Link pentru TikTok: <b>artnode.md/asteptare?src=tiktok</b> (cu <code>?src=…</code> vezi de unde vin oamenii).</p>
+    <div class="wstats"><div class="card"><b id="wActive">–</b><span class="muted">înscriși activi</span></div><div class="card"><b id="wUnsub">–</b><span class="muted">dezabonați</span></div><div class="card"><span class="muted">Surse</span><div id="wSrc" style="font-weight:700"></div></div></div>
+    <div class="card wcomp">
+      <h2 style="margin:0 0 4px;font-size:17px">Anunță pe toți</h2>
+      <p class="muted">Fiecare primește emailul pe nume („Salut, Ana!”), cu link de dezabonare. Trimite întâi un test la tine. Se trimite pe tranșe de câte 100; pe planul gratuit Resend, 100 de emailuri pe zi (incluzând emailurile de comenzi).</p>
+      <label for="wSubj">Subiect</label><input id="wSubj" maxlength="150" placeholder="ex: Am deschis comenzile ArtNode!">
+      <label for="wBody">Textul (rândurile goale despart paragrafele; linkurile devin clicabile)</label><textarea id="wBody" maxlength="10000" placeholder="Am pornit comenzile! Primii 50 primesc ... &#10;&#10;Comandă aici: https://artnode.md"></textarea>
+      <div class="wrow"><button class="alt" type="button" id="wTest">Trimite test la mine</button><button type="button" id="wSend">Trimite tuturor</button><span class="muted" id="wInfo" role="status"></span></div>
+    </div>
+    <div id="wCamps" style="margin-top:12px"></div>
+    <h2 style="font-size:17px;margin:16px 0 6px">Ultimele înscrieri</h2>
+    <div class="card" style="overflow-x:auto"><table class="wtable"><thead><tr><th>Data</th><th>Nume</th><th>Email</th><th>Sursa</th></tr></thead><tbody id="wList"></tbody></table></div>
   </div>
 </div>
 <div id="msg" role="status" hidden></div>
@@ -188,9 +207,38 @@ async function fill(o,body){
 function toast(t){const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(m.t);m.t=setTimeout(()=>m.hidden=true,3000)}
 
 // ---- vizualizări: Comenzi / Galerie
-function view(v){const g=v==='gallery';$('ordersView').hidden=g;$('galleryView').hidden=!g;
-  $('vOrders').setAttribute('aria-pressed',!g);$('vGallery').setAttribute('aria-pressed',g);if(g)loadGallery()}
-$('vOrders').onclick=()=>view('orders');$('vGallery').onclick=()=>view('gallery');
+function view(v){$('ordersView').hidden=v!=='orders';$('galleryView').hidden=v!=='gallery';$('waitView').hidden=v!=='wait';
+  $('vOrders').setAttribute('aria-pressed',v==='orders');$('vGallery').setAttribute('aria-pressed',v==='gallery');$('vWait').setAttribute('aria-pressed',v==='wait');
+  if(v==='gallery')loadGallery();if(v==='wait')loadWait()}
+$('vOrders').onclick=()=>view('orders');$('vGallery').onclick=()=>view('gallery');$('vWait').onclick=()=>view('wait');
+
+// ---- lista de așteptare
+const post=(body)=>api('/api/admin/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function loadWait(){
+  try{const d=await api('/api/admin/waitlist');
+    $('wActive').textContent=d.active;$('wUnsub').textContent=d.total-d.active;
+    $('wSrc').textContent=d.bySrc.length?d.bySrc.map(s=>`${s.src||'direct'}: ${s.n}`).join(' · '):'–';
+    $('wList').innerHTML=d.recent.length?d.recent.map(r=>`<tr class="${r.unsubscribed?'off':''}"><td>${esc(new Date(r.created_at).toLocaleString('ro-MD',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(r.name)}</td><td>${esc(r.email)}${r.unsubscribed?' (dezabonat)':''}</td><td>${esc(r.src||'')}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Încă nu s-a înscris nimeni.</td></tr>';
+    $('wCamps').replaceChildren(...d.campaigns.map(c=>{const box=document.createElement('div');box.className='card';box.style.marginTop='8px';
+      box.innerHTML=`<b>${esc(c.subject)}</b> <span class="muted">· ${esc(new Date(c.created_at).toLocaleString('ro-MD',{dateStyle:'short',timeStyle:'short'}))} · trimis la ${c.sent}${c.remaining?` · <b>rămași ${c.remaining}</b>`:' · trimis tuturor'}</span>`;
+      if(c.remaining){const b=document.createElement('button');b.type='button';b.textContent=`Continuă trimiterea (${c.remaining})`;b.style.marginLeft='8px';b.onclick=()=>sendAll(c.id);box.append(b)}
+      return box}));
+  }catch(e){if(e.message!=='auth')toast(e.message)}
+}
+$('wRefresh').onclick=loadWait;
+const wText=()=>({subject:$('wSubj').value.trim(),body:$('wBody').value.trim()});
+$('wTest').onclick=async()=>{const t=wText();if(!t.subject||!t.body)return toast('Scrie subiectul și textul.');
+  $('wTest').disabled=true;try{await post({action:'test',...t});toast('Testul a fost trimis pe emailul tău (ORDER_TO).')}catch(e){if(e.message!=='auth')toast(e.message)}finally{$('wTest').disabled=false}};
+async function sendAll(cid){const info=$('wInfo');$('wSend').disabled=true;
+  try{for(;;){info.textContent='Se trimite…';const r=await post({action:'send',campaign:cid});
+      if(!r.remaining){info.textContent='Gata: anunțul a ajuns la toată lista.';break}
+      info.textContent=`Trimis ${r.sent}, mai rămân ${r.remaining}…`}
+  }catch(e){if(e.message!=='auth'){info.textContent='';toast(e.message)}}
+  finally{$('wSend').disabled=false;loadWait()}}
+$('wSend').onclick=async()=>{const t=wText();if(!t.subject||!t.body)return toast('Scrie subiectul și textul.');
+  const n=$('wActive').textContent;
+  if(!confirm(`Trimit anunțul „${t.subject}” la toți cei ${n} înscriși activi? Nu se poate anula.`))return;
+  try{const c=await post({action:'create',...t});await sendAll(c.campaign)}catch(e){if(e.message!=='auth')toast(e.message)}};
 
 // ---- galerie
 async function loadGallery(){

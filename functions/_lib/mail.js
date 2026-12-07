@@ -75,3 +75,37 @@ export function paidMail(o, origin) {
     html: layout("Plata a fost primită", `<p>Salut, ${esc(o.name)}!</p><p>Am primit plata pentru comanda ta. Mulțumim!</p>${orderBox(o)}`, origin),
   };
 }
+
+// ---------- lista de așteptare ----------
+// Textul scris în admin (simplu, fără HTML): rândurile goale despart paragrafele, linkurile devin clicabile.
+export function textToHtml(text) {
+  return String(text).trim().split(/\n\s*\n/).map((p) =>
+    `<p>${esc(p.trim()).replace(/\n/g, "<br>").replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#8e2f3c">$1</a>')}</p>`
+  ).join("");
+}
+
+export function waitlistMail({ subject, body, name, origin, unsubUrl }) {
+  const hello = name ? `<p>Salut, ${esc(name)}!</p>` : "";
+  const unsub = `<p style="font-size:12px;color:#6b4f3c">Primești acest email pentru că te-ai înscris pe lista de așteptare ArtNode. <a href="${esc(unsubUrl)}" style="color:#6b4f3c">Dezabonează-te</a></p>`;
+  return { subject, html: layout(subject, hello + textToHtml(body), origin) + unsub };
+}
+
+// Până la 100 de emailuri într-un singur apel Resend (/emails/batch). Totul sau nimic.
+export async function sendBatch(env, emails) {
+  if (!mailReady(env)) return { ok: false, error: "Emailul nu este configurat (RESEND_API_KEY / ORDER_FROM)." };
+  try {
+    const r = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify(emails.map((e) => ({ from: env.ORDER_FROM, ...e }))),
+    });
+    if (r.ok) return { ok: true };
+    const t = await r.text();
+    let msg = t.slice(0, 300);
+    try { msg = JSON.parse(t).message || msg; } catch {}
+    console.error("Resend batch error", r.status, msg);
+    return { ok: false, status: r.status, error: msg };
+  } catch (e) {
+    return { ok: false, error: e?.message || "Resend nu răspunde." };
+  }
+}

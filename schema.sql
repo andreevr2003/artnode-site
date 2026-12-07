@@ -36,3 +36,22 @@ CREATE TABLE IF NOT EXISTS gallery (
 );
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_login_ip ON login_attempts (ip);
+-- Lista de așteptare (vezi și migrare-3.sql pentru o bază existentă)
+CREATE TABLE IF NOT EXISTS waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  src TEXT,
+  token TEXT NOT NULL,
+  unsubscribed INTEGER NOT NULL DEFAULT 0,
+  last_campaign INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_waitlist_token ON waitlist (token);
+CREATE TABLE IF NOT EXISTS waitlist_campaigns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL,
+  sent INTEGER NOT NULL DEFAULT 0
+);
