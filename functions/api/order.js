@@ -1,5 +1,6 @@
 import { esc as escapeHtml, isEmail, mailReady, sendMail, confirmationMail } from "../_lib/mail.js";
 import { waitMode } from "../_lib/site.js";
+import { normCode, checkCode, discountFor } from "../_lib/discount.js";
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_GUIDE_CHARS = 600000;
@@ -101,8 +102,17 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Prețurile s-au actualizat. Reîncarcă pagina și adaugă din nou portretul în coș." }, 400);
   }
 
+  // cod personal de reducere (lista de așteptare): −10% la un portret, cel mai scump din coș
+  let discountCode = null, discount = 0;
+  if (data.discountCode) {
+    if (!env.DB) return json({ error: "Codurile de reducere nu sunt disponibile momentan." }, 503);
+    discountCode = normCode(data.discountCode);
+    const chk = await checkCode(env, discountCode);
+    if (!chk.ok) return json({ error: chk.error }, 400);
+    discount = discountFor(items.map((i) => Math.round(Number(i.unitPrice))));
+  }
   const total = Number(data.total);
-  const expected = items.reduce((s, i) => s + i.quantity * Number(i.unitPrice), 0);
+  const expected = items.reduce((s, i) => s + i.quantity * Number(i.unitPrice), 0) - discount;
   if (!Number.isFinite(total) || total <= 0 || total > 1000000 || Math.round(total) !== Math.round(expected)) {
     return json({ error: "Totalul comenzii nu este valid." }, 400);
   }
@@ -112,6 +122,11 @@ export async function onRequestPost({ request, env }) {
   const payment = typeof data.payment === "string" ? data.payment.slice(0, 120) : "Nespecificată";
   const note = customer.note || "";
   const orderId = crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+  // consumăm codul ÎNAINTE de a salva comanda: două comenzi simultane cu același cod -> doar una trece
+  if (discountCode) {
+    const claim = await env.DB.prepare("UPDATE waitlist SET code_order = ? WHERE code = ? AND code_order IS NULL").bind(orderId, discountCode).run();
+    if ((claim.meta?.changes ?? 0) !== 1) return json({ error: "Acest cod de reducere a fost deja folosit." }, 400);
+  }
 
   // 1) Salvăm comanda în baza de date (dacă e conectată), ca să nu se piardă.
   let saved = false;
@@ -124,6 +139,17 @@ export async function onRequestPost({ request, env }) {
         );
     const createdAt = new Date().toISOString();
     try {
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO orders (id, created_at, status, paid, name, phone, email, address, payment, note, total, discount_code, discount) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        ).bind(orderId, createdAt, customer.name, customer.phone, customer.email, customer.address, payment, note, Math.round(total), discountCode, discount),
+        ...insertItems(),
+      ]);
+      saved = true;
+    } catch (e0) {
+      console.error("D1 insert (cu reducere) a eșuat:", e0?.message);
+    }
+    if (!saved) try {
       await env.DB.batch([
         env.DB.prepare(
           "INSERT INTO orders (id, created_at, status, paid, name, phone, email, address, payment, note, total) VALUES (?, ?, 'noua', 0, ?, ?, ?, ?, ?, ?, ?)"
@@ -177,13 +203,14 @@ export async function onRequestPost({ request, env }) {
         <p><b>Plată:</b> ${escapeHtml(payment)}</p>
         ${note ? `<p><b>Observații:</b> ${escapeHtml(note)}</p>` : ""}
         ${itemRows}
+        ${discount ? `<p><b>Reducere:</b> cod ${escapeHtml(discountCode)}, −${escapeHtml(discount)} MDL (10% la un portret)</p>` : ""}
         <h2>Total: ${escapeHtml(Math.round(total))} MDL</h2>
         ${saved ? `<p><a href="${escapeHtml(adminUrl)}">Deschide panoul de administrare</a></p>` : ""}
       </div>`;
     const [ownerOk] = await Promise.all([
       sendMail(env, { to: env.ORDER_TO, subject: `Comandă nouă ArtNode #${orderId}`, html, attachments, replyTo: customer.email }),
       (() => {
-        const m = confirmationMail({ id: orderId, name: customer.name, total: Math.round(total), payment }, new URL(request.url).origin);
+        const m = confirmationMail({ id: orderId, name: customer.name, total: Math.round(total), payment, discount, discount_code: discountCode }, new URL(request.url).origin);
         return sendMail(env, { to: customer.email, subject: m.subject, html: m.html, replyTo: env.REPLY_TO });
       })(),
     ]);
@@ -194,6 +221,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!saved && !emailed) {
+    // comanda nu a ajuns nicăieri: eliberăm codul, ca să poată fi folosit la reîncercare
+    if (discountCode) { try { await env.DB.prepare("UPDATE waitlist SET code_order = NULL WHERE code = ? AND code_order = ?").bind(discountCode, orderId).run(); } catch {} }
     // Nu expunem cheia sau răspunsul furnizorului în browser.
     return json({ error: "Comanda nu a putut fi trimisă momentan. Încearcă din nou puțin mai târziu." }, 502);
   }

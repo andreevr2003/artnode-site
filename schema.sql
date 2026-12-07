@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS orders (
   payment TEXT,
   note TEXT,
   total INTEGER NOT NULL,
-  email_sent INTEGER NOT NULL DEFAULT 0
+  email_sent INTEGER NOT NULL DEFAULT 0,
+  discount_code TEXT,
+  discount INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS order_items (
   order_id TEXT NOT NULL,
@@ -45,8 +47,12 @@ CREATE TABLE IF NOT EXISTS waitlist (
   src TEXT,
   token TEXT NOT NULL,
   unsubscribed INTEGER NOT NULL DEFAULT 0,
-  last_campaign INTEGER NOT NULL DEFAULT 0
+  last_campaign INTEGER NOT NULL DEFAULT 0,
+  code TEXT,
+  code_order TEXT,
+  code_mailed_at TEXT
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_code ON waitlist (code);
 CREATE INDEX IF NOT EXISTS idx_waitlist_token ON waitlist (token);
 CREATE TABLE IF NOT EXISTS waitlist_campaigns (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

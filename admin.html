@@ -103,7 +103,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
   <div id="waitView" hidden>
     <div class="top"><h1>Lista de așteptare</h1><div class="row"><a class="alt" href="/api/admin/waitlist?format=csv">Descarcă CSV</a><a class="alt" href="/asteptare" target="_blank" rel="noopener">Vezi pagina</a><button class="alt" type="button" id="wRefresh">Reîncarcă</button></div></div>
     <p class="muted" style="margin:-6px 0 12px">Link pentru TikTok: <b>artnode.md/asteptare?src=tiktok</b> (cu <code>?src=…</code> vezi de unde vin oamenii).</p>
-    <div class="wstats"><div class="card"><b id="wActive">–</b><span class="muted">înscriși activi</span></div><div class="card"><b id="wUnsub">–</b><span class="muted">dezabonați</span></div><div class="card"><span class="muted">Surse</span><div id="wSrc" style="font-weight:700"></div></div></div>
+    <div class="wstats"><div class="card"><b id="wActive">–</b><span class="muted">înscriși activi</span></div><div class="card"><b id="wUnsub">–</b><span class="muted">dezabonați</span></div><div class="card"><b id="wUsed">–</b><span class="muted">coduri folosite</span></div><div class="card"><span class="muted">Surse</span><div id="wSrc" style="font-weight:700"></div></div></div>
+    <div class="card" id="wUnmailedBox" hidden style="margin-bottom:12px"><b id="wUnmailed"></b> <span class="muted">înscriși nu au primit încă emailul cu codul (de obicei din cauza limitei zilnice Resend).</span> <button type="button" id="wResend" style="margin-left:8px">Trimite codurile neprimite</button></div>
     <div class="card wcomp">
       <h2 style="margin:0 0 4px;font-size:17px">Anunță pe toți</h2>
       <p class="muted">Fiecare primește emailul pe nume („Salut, Ana!”), cu link de dezabonare. Trimite întâi un test la tine. Se trimite pe tranșe de câte 100; pe planul gratuit Resend, 100 de emailuri pe zi (incluzând emailurile de comenzi).</p>
@@ -113,7 +114,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}dt{font-wei
     </div>
     <div id="wCamps" style="margin-top:12px"></div>
     <h2 style="font-size:17px;margin:16px 0 6px">Ultimele înscrieri</h2>
-    <div class="card" style="overflow-x:auto"><table class="wtable"><thead><tr><th>Data</th><th>Nume</th><th>Email</th><th>Sursa</th></tr></thead><tbody id="wList"></tbody></table></div>
+    <div class="card" style="overflow-x:auto"><table class="wtable"><thead><tr><th>Data</th><th>Nume</th><th>Email</th><th>Sursa</th><th>Cod −10%</th></tr></thead><tbody id="wList"></tbody></table></div>
   </div>
 </div>
 <div id="msg" role="status" hidden></div>
@@ -167,7 +168,7 @@ function card(o){
   div.innerHTML=`<div class="head" tabindex="0" role="button" aria-expanded="${isOpen}">
     <div><div class="id">#${esc(o.id)} · ${esc(o.name)}</div>
     <div class="meta">${esc(fmtDate(o.created_at))} · ${esc(o.phone)} · ${o.items} portret(e) · ${esc(o.payment||'')}</div></div>
-    <div style="text-align:right"><div><b>${o.total} lei</b></div>
+    <div style="text-align:right"><div><b>${o.total} lei</b></div>${o.discount?`<div class="meta">cod ${esc(o.discount_code)} · −${o.discount} lei</div>`:''}
     <span class="badge s-${o.status}">${STATUS[o.status]||esc(o.status)}</span>
     <span class="badge ${o.paid?'paid':'unpaid'}">${o.paid?'Plătită':'Neplătită'}</span></div></div>`;
   const head=div.firstChild;
@@ -216,9 +217,10 @@ $('vOrders').onclick=()=>view('orders');$('vGallery').onclick=()=>view('gallery'
 const wPost=(body)=>api('/api/admin/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 async function loadWait(){
   try{const d=await api('/api/admin/waitlist');
-    $('wActive').textContent=d.active;$('wUnsub').textContent=d.total-d.active;
+    $('wActive').textContent=d.active;$('wUnsub').textContent=d.total-d.active;$('wUsed').textContent=d.used??0;
+    $('wUnmailedBox').hidden=!d.unmailed;$('wUnmailed').textContent=d.unmailed;
     $('wSrc').textContent=d.bySrc.length?d.bySrc.map(s=>`${s.src||'direct'}: ${s.n}`).join(' · '):'–';
-    $('wList').innerHTML=d.recent.length?d.recent.map(r=>`<tr class="${r.unsubscribed?'off':''}"><td>${esc(new Date(r.created_at).toLocaleString('ro-MD',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(r.name)}</td><td>${esc(r.email)}${r.unsubscribed?' (dezabonat)':''}</td><td>${esc(r.src||'')}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Încă nu s-a înscris nimeni.</td></tr>';
+    $('wList').innerHTML=d.recent.length?d.recent.map(r=>`<tr class="${r.unsubscribed?'off':''}"><td>${esc(new Date(r.created_at).toLocaleString('ro-MD',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(r.name)}</td><td>${esc(r.email)}${r.unsubscribed?' (dezabonat)':''}</td><td>${esc(r.src||'')}</td><td><code>${esc(r.code||'')}</code>${r.code_order?` <b>folosit (#${esc(r.code_order)})</b>`:r.code&&!r.code_mailed_at?' <span class="muted">(email netrimis)</span>':''}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">Încă nu s-a înscris nimeni.</td></tr>';
     $('wCamps').replaceChildren(...d.campaigns.map(c=>{const box=document.createElement('div');box.className='card';box.style.marginTop='8px';
       box.innerHTML=`<b>${esc(c.subject)}</b> <span class="muted">· ${esc(new Date(c.created_at).toLocaleString('ro-MD',{dateStyle:'short',timeStyle:'short'}))} · trimis la ${c.sent}${c.remaining?` · <b>rămași ${c.remaining}</b>`:' · trimis tuturor'}</span>`;
       if(c.remaining){const b=document.createElement('button');b.type='button';b.textContent=`Continuă trimiterea (${c.remaining})`;b.style.marginLeft='8px';b.onclick=()=>sendAll(c.id);box.append(b)}
@@ -226,6 +228,9 @@ async function loadWait(){
   }catch(e){if(e.message!=='auth')toast(e.message)}
 }
 $('wRefresh').onclick=loadWait;
+$('wResend').onclick=async()=>{$('wResend').disabled=true;
+  try{for(;;){const r=await wPost({action:'resendCodes'});toast(`Trimise ${r.sent} coduri${r.remaining?`, mai rămân ${r.remaining}`:''}.`);if(!r.remaining||!r.sent)break}}
+  catch(e){if(e.message!=='auth')toast(e.message)}finally{$('wResend').disabled=false;loadWait()}};
 const wText=()=>({subject:$('wSubj').value.trim(),body:$('wBody').value.trim()});
 $('wTest').onclick=async()=>{const t=wText();if(!t.subject||!t.body)return toast('Scrie subiectul și textul.');
   $('wTest').disabled=true;try{await wPost({action:'test',...t});toast('Testul a fost trimis pe emailul tău (ORDER_TO).')}catch(e){if(e.message!=='auth')toast(e.message)}finally{$('wTest').disabled=false}};

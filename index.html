@@ -139,6 +139,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 @supports (animation-timeline:view()){.block>h2,.grid li,.faq details{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media(max-width:760px){.grid.product{grid-template-columns:minmax(0,1fr)}.hero{text-align:center}.hero p{margin-inline:auto}header .wrap{gap:6px}nav{order:3;width:100%}}
+.coderow{display:flex;gap:8px}.coderow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px}.coderow button{flex:none}#cCodeMsg.ok{color:#2e6b34;font-weight:700}#cCodeMsg.bad{color:#a3262f;font-weight:700}
 /* /asteptare: lista de asteptare */
 html.asteptare #openCart,html.asteptare #add,html.asteptare #now,html.asteptare #priceWhy,html.asteptare #cum,html.asteptare #preturi,html.asteptare nav a[href="#preturi"]{display:none!important}
 .wl{max-width:620px;margin:0 auto;text-align:center}.wl>.muted{margin-bottom:16px}
@@ -160,13 +161,13 @@ html.asteptare #openCart,html.asteptare #add,html.asteptare #now,html.asteptare 
 <a class="btn" href="#generator">Încearcă cu poza ta</a></div>
 <canvas id="art" width="760" height="760" aria-hidden="true"></canvas></div>
 <div id="lista" class="block wl" hidden><h2>Anunță-mă la lansare</h2>
-<p class="muted">Lasă numele și emailul. Îți scriem când deschidem comenzile, fără spam. Te poți dezabona oricând.</p>
+<p class="muted">Lasă numele și emailul: primești pe loc, pe email, <b>un cod personal de −10% la portret</b> și te anunțăm primul când deschidem comenzile. Fără spam; te poți dezabona oricând.</p>
 <form id="wlForm"><input id="wlHp" name="an_hp2" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <div class="two"><div><label for="wlName">Nume</label><input id="wlName" required maxlength="100" autocomplete="given-name"></div>
 <div><label for="wlEmail">Email</label><input id="wlEmail" type="email" required maxlength="254" autocomplete="email" inputmode="email"></div></div>
 <label class="consent"><input id="wlOk" type="checkbox" required><span>Sunt de acord să primesc pe email anunțul de lansare ArtNode. Detalii în <a href="/confidentialitate.html">politica de confidențialitate</a>.</span></label>
-<button id="wlBtn" type="submit">Anunță-mă</button><p id="wlErr" class="err" role="alert"></p></form>
-<div id="wlDone" class="wlok" hidden role="status"><b>Gata, ești pe listă!</b>Te anunțăm pe <span id="wlDoneMail"></span> când deschidem comenzile. Până atunci, <a href="#generator">încearcă generatorul</a> și salvează-ți portretul. <a href="#lista" id="wlAgain">Înscrie alt email</a></div>
+<button id="wlBtn" type="submit">Trimite-mi codul de −10%</button><p id="wlErr" class="err" role="alert"></p></form>
+<div id="wlDone" class="wlok" hidden role="status"><b>Gata, ești pe listă!</b><span id="wlDoneCode">Ți-am trimis pe <span id="wlDoneMail"></span> codul tău personal de −10%. Dacă nu-l vezi în câteva minute, uită-te și în Spam sau Promoții.</span> Până atunci, <a href="#generator">încearcă generatorul</a> și salvează-ți portretul. <a href="#lista" id="wlAgain">Înscrie alt email</a></div>
 </div>
 <div id="generator" class="block"><h2 class="title">Vezi portretul tău</h2>
 <p class="muted">Poza rămâne pe dispozitivul tău. Previzualizarea este o simulare, iar tabloul real poate diferi puțin.</p>
@@ -229,6 +230,7 @@ html.asteptare #openCart,html.asteptare #add,html.asteptare #now,html.asteptare 
 <label for="cAddr">Localitate și adresă (sau oficiul Nova Poshta)</label><input id="cAddr" required autocomplete="street-address" placeholder="ex. Chișinău, str. …, ap. … / oficiul nr. …">
 <label for="cPayment">Metoda de plată</label><select id="cPayment" required><option value="Numerar la livrare">Numerar la livrare</option><option value="Plată instant MIA">Plată instant MIA</option><option value="Transfer bancar">Transfer bancar</option></select>
 <label for="cNote">Observații (opțional)</label><textarea id="cNote" style="height:70px" placeholder="Altă metodă de livrare, ore convenabile pentru apel…"></textarea>
+<label for="cCode">Cod de reducere (opțional)</label><div class="coderow"><input id="cCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="ex: AN-K7P2QX"><button type="button" class="alt" id="cCodeBtn">Aplică</button></div><p class="muted" id="cCodeMsg" role="status"></p>
 <p class="muted" style="margin-top:10px">Portretul se face după fotografia ta, deci este un produs personalizat: dreptul de retragere de 14 zile nu se aplică (Codul civil, art. 1065). Poți anula gratuit până începem lucrul.</p>
 <label class="agree"><input type="checkbox" id="cTerms" required><span>Am citit și accept <a href="/termeni.html" target="_blank">Termenii și condițiile</a> și <a href="/confidentialitate.html" target="_blank">Politica de confidențialitate</a>.</span></label>
 <button style="margin-top:14px;width:100%">Trimite comanda</button></form>
@@ -391,9 +393,21 @@ for(const[b,a]of[['copyGuide','guide']])$(b).onclick=()=>{const el=$(a),label=$(
 navigator.clipboard.writeText(el.value).then(()=>{$(b).textContent='Copiat';setTimeout(()=>$(b).textContent=label,1500)}).catch(()=>el.select())};
 let cart=[];try{const s=JSON.parse(localStorage.getItem('artnode-cos'));if(Array.isArray(s))cart=s.filter(i=>i&&typeof i.img==='string'&&i.img.startsWith('data:image/')&&i.qty>0&&typeof i.mono==='boolean')}catch(e){}
 const btn=(text,onclick,cls='alt')=>el('button',text,{type:'button',className:cls,onclick});
+// cod personal de reducere (lista de așteptare): −10% la un portret, cel mai scump din coș; serverul verifică din nou la comandă
+let promo=null;
+const cartSum=()=>cart.reduce((s,i)=>s+i.qty*unit(i),0);
+const promoOff=()=>promo&&cart.length?Math.round(Math.max(...cart.map(unit))*promo.percent/100):0;
+const codeMsg=(t,cls='')=>{const m=$('cCodeMsg');m.textContent=t;m.className='muted '+cls};
+async function applyCode(){const v=$('cCode').value.trim();if(!v){promo=null;codeMsg('');renderCart();return true}
+  $('cCodeBtn').disabled=true;
+  try{const r=await fetch('/api/discount',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:v})});const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Codul nu a putut fi verificat.');
+    promo={code:d.code,percent:d.percent};$('cCode').value=d.code;renderCart();codeMsg('Cod aplicat: −'+promoOff()+' lei ('+d.percent+'% la un portret).','ok');return true}
+  catch(e){promo=null;renderCart();codeMsg(e.message,'bad');return false}finally{$('cCodeBtn').disabled=false}}
+$('cCodeBtn').onclick=applyCode;$('cCode').oninput=()=>{if(promo){promo=null;codeMsg('');renderCart()}};
 function renderCart(){try{localStorage.setItem('artnode-cos',JSON.stringify(cart))}catch(e){}
 const n=cart.reduce((s,i)=>s+i.qty,0);$('count').textContent=n;$('done').hidden=true;$('checkout').hidden=!n;
-$('total').textContent=n?'Total: '+cart.reduce((s,i)=>s+i.qty*unit(i),0)+' lei':'';
+const disc=promoOff();$('total').textContent=n?(disc?'Subtotal: '+cartSum()+' lei · Reducere: −'+disc+' lei · ':'')+'Total: '+(cartSum()-disc)+' lei':'';
 if(!n){$('items').replaceChildren(el('p','Coșul este gol. Creează un portret și apasă „Adaugă în coș”.'));return}
 $('items').replaceChildren(...cart.map((it,k)=>{const row=el('div','',{className:'item'}),info=el('div'),q=el('div','',{className:'qty'});
 const change=d=>{it.qty=Math.max(1,it.qty+d);renderCart()};
@@ -408,20 +422,21 @@ const b=$('openCart');b.classList.remove('bump');void b.offsetWidth;b.classList.
 $('openCart').onclick=()=>$('cart').showModal();$('closeCart').onclick=()=>$('cart').close();
 $('checkout').onsubmit=async e=>{e.preventDefault();
 if(!cart.length)return;
+if($('cCode').value.trim()&&!promo&&!(await applyCode()))return;
 const submit=$('checkout').querySelector('button[type="submit"],button:not([type])');
 const original=submit.textContent;submit.disabled=true;submit.textContent='Se trimite...';
 $('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rugăm să nu închizi pagina.';$('send').replaceChildren();$('payInfo').textContent='';
 const payload={
   customer:{name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),address:$('cAddr').value.trim(),note:$('cNote').value.trim()},
-  payment:$('cPayment').value,acceptTerms:$('cTerms').checked,hp:$('cWeb').value,
+  payment:$('cPayment').value,acceptTerms:$('cTerms').checked,hp:$('cWeb').value,discountCode:promo?promo.code:undefined,
   items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:unit(i)})),
-  total:cart.reduce((sum,i)=>sum+i.qty*unit(i),0)
+  total:cartSum()-promoOff()
 };
 try{
   const response=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Nu am putut trimite comanda.');
-  const paidTotal=payload.total;cart=[];renderCart();
+  const paidTotal=payload.total;cart=[];promo=null;$('cCode').value='';codeMsg('');renderCart();
   $('done').hidden=false;$('orderStatus').textContent='Comanda a fost trimisă cu succes! Numărul comenzii: '+result.orderId+'. Te vom contacta pentru confirmare.';
   $('payInfo').textContent='';
   if(payload.payment.includes('MIA')){const t=CONFIG.miaTelefon,i=CONFIG.miaIban,b=CONFIG.miaBeneficiar;
@@ -446,8 +461,8 @@ if(/^\/asteptare\/?$/.test(location.pathname)){document.documentElement.classLis
   document.title='ArtNode — În curând: încearcă gratis portretul tău din ață';
   const h=document.querySelector('.hero>div'),go=h.querySelector('a.btn');
   h.querySelector('.eyebrow').textContent='În curând · Ne pregătim de lansare';
-  h.querySelector('p').textContent='Cât timp ne pregătim, poți încerca gratis cum ar arăta portretul tău din ață: încarci o poză, vezi tabloul fir cu fir și salvezi imaginea. Lasă-ne emailul și te anunțăm primul când deschidem comenzile.';
-  go.textContent='Încearcă gratis cu poza ta';go.after(el('a','Anunță-mă la lansare',{className:'btn',href:'#lista'}));
+  h.querySelector('p').textContent='Cât timp ne pregătim, poți încerca gratis cum ar arăta portretul tău din ață: încarci o poză, vezi tabloul fir cu fir și salvezi imaginea. Lasă-ne emailul: primești un cod personal de −10% și te anunțăm primul când deschidem comenzile.';
+  go.textContent='Încearcă gratis cu poza ta';go.after(el('a','Vreau codul de −10%',{className:'btn',href:'#lista'}));
   document.querySelector('#generator h2.title').textContent='Încearcă gratis: vezi portretul tău';
   document.querySelector('#generator>.muted').textContent='Gratuit, fără cont. Poza rămâne pe dispozitivul tău; salvezi doar imaginea portretului. Previzualizarea este o simulare, iar tabloul real poate diferi puțin.';
   $('lista').hidden=false;$('wlNudge').hidden=false;$('savePng').classList.remove('alt');
@@ -458,8 +473,8 @@ if(/^\/asteptare\/?$/.test(location.pathname)){document.documentElement.classLis
   $('wlForm').onsubmit=async e=>{e.preventDefault();const b=$('wlBtn'),email=$('wlEmail').value.trim();b.disabled=true;b.textContent='Se trimite...';$('wlErr').textContent='';
     try{const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,name:$('wlName').value.trim(),consent:$('wlOk').checked,src,hp:$('wlHp').value})});
       const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Nu am putut salva înscrierea. Încearcă din nou.');
-      $('wlDoneMail').textContent=email;$('wlForm').hidden=true;$('wlDone').hidden=false;try{localStorage.setItem('artnode-lista',email)}catch(e){}
-    }catch(err){$('wlErr').textContent=err.message}finally{b.disabled=false;b.textContent='Anunță-mă'}};
+      $('wlDoneMail').textContent=email;if(d.mailed===false)$('wlDoneCode').textContent='Codul tău personal de −10% îți vine pe '+email+' în scurt timp.';$('wlForm').hidden=true;$('wlDone').hidden=false;try{localStorage.setItem('artnode-lista',email)}catch(e){}
+    }catch(err){$('wlErr').textContent=err.message}finally{b.disabled=false;b.textContent='Trimite-mi codul de −10%'}};
 }
 setPalette();
 const first=new Image();first.onload=()=>{if(!img){img=first;queue()}};

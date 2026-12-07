@@ -1,5 +1,6 @@
 // Înscriere pe lista de așteptare (pagina /asteptare): { email, name, src, consent, hp }
-import { isEmail } from "../_lib/mail.js";
+import { isEmail, mailReady, sendMail, welcomeMail } from "../_lib/mail.js";
+import { newCode } from "../_lib/discount.js";
 import { json } from "../_lib/auth.js";
 
 const MAX_TRIES = 20; // înscrieri la 15 minute de pe același IP (pe date mobile mulți oameni au același IP)
@@ -32,15 +33,33 @@ export async function onRequestPost({ request, env }) {
   if (await tooMany(env, request)) return json({ error: "Prea multe încercări. Încearcă din nou peste câteva minute." }, 429);
 
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, "0")).join("");
-  try {
-    // același email a doua oară: actualizăm numele și îl reabonăm, fără să dublăm rândul
-    await env.DB.prepare(
-      `INSERT INTO waitlist (created_at, email, name, src, token) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(email) DO UPDATE SET name = excluded.name, unsubscribed = 0`
-    ).bind(new Date().toISOString(), email, name, src, token).run();
-  } catch (e) {
-    console.error("waitlist insert:", e?.message);
-    return json({ error: "Nu am putut salva înscrierea. Încearcă din nou." }, 500);
+  let saved = false;
+  for (let i = 0; i < 3 && !saved; i++) { // la o coliziune (foarte rară) de cod, încercăm alt cod
+    try {
+      // același email a doua oară: actualizăm numele, îl reabonăm și păstrăm codul pe care îl are deja
+      await env.DB.prepare(
+        `INSERT INTO waitlist (created_at, email, name, src, token, code) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(email) DO UPDATE SET name = excluded.name, unsubscribed = 0, code = COALESCE(waitlist.code, excluded.code)`
+      ).bind(new Date().toISOString(), email, name, src, token, newCode()).run();
+      saved = true;
+    } catch (e) {
+      console.error("waitlist insert:", e?.message);
+      if (!/UNIQUE.*code/i.test(e?.message || "")) break;
+    }
   }
-  return json({ ok: true });
+  if (!saved) return json({ error: "Nu am putut salva înscrierea. Încearcă din nou." }, 500);
+
+  // Emailul de confirmare cu codul personal. Ca să nu poată fi folosit ca să bombardeze pe cineva cu emailuri,
+  // îl retrimitem pentru același email cel mult o dată pe oră. Dacă nu pleacă (ex. limita Resend), rămâne de retrimis din admin.
+  const row = await env.DB.prepare("SELECT name, code, token, code_order, code_mailed_at FROM waitlist WHERE email = ?").bind(email).first();
+  let mailed = false;
+  const recent = row?.code_mailed_at && Date.now() - Date.parse(row.code_mailed_at) < 3600_000;
+  if (row?.code && !row.code_order && !recent && mailReady(env)) {
+    const origin = new URL(request.url).origin, unsubUrl = `${origin}/api/dezabonare?t=${row.token}`;
+    const m = welcomeMail({ name: row.name, code: row.code, origin, unsubUrl });
+    mailed = await sendMail(env, { to: email, ...m, replyTo: env.REPLY_TO,
+      headers: { "List-Unsubscribe": `<${unsubUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
+    if (mailed) await env.DB.prepare("UPDATE waitlist SET code_mailed_at = ? WHERE email = ?").bind(new Date().toISOString(), email).run();
+  }
+  return json({ ok: true, mailed: mailed || !!recent });
 }

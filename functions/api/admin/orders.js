@@ -6,7 +6,7 @@ export async function onRequestGet({ request, env }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   const { results } = await env.DB.prepare(
-    `SELECT o.id, o.created_at, o.status, o.paid, o.name, o.phone, o.email, o.address, o.payment, o.note, o.total,
+    `SELECT o.id, o.created_at, o.status, o.paid, o.name, o.phone, o.email, o.address, o.payment, o.note, o.total, o.discount_code, o.discount,
             (SELECT COUNT(*) FROM order_items i WHERE i.order_id = o.id) AS items
        FROM orders o ORDER BY o.created_at DESC LIMIT 500`
   ).all();
