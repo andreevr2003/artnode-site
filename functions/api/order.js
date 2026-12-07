@@ -39,6 +39,23 @@ function allowedPrices(p, mono) {
   return base.flatMap((b) => [b, b + p.supraFire]);
 }
 
+// Protecție contra comenzilor false: cel mult MAX_ORDERS comenzi la 15 minute de pe aceeași adresă IP.
+// Folosește tabelul login_attempts (cheie "order:<ip>"). Fereastra e aceeași ca la login,
+// fiindcă login.js șterge toate rândurile mai vechi de 15 minute.
+const MAX_ORDERS = 5;
+const ORDER_WINDOW_MS = 15 * 60 * 1000;
+async function tooManyOrders(env, request) {
+  if (!env.DB) return false;
+  const key = "order:" + (request.headers.get("CF-Connecting-IP") || "necunoscut");
+  try {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND ts >= ?")
+      .bind(key, Date.now() - ORDER_WINDOW_MS).first();
+    if (row && row.n >= MAX_ORDERS) return true;
+    await env.DB.prepare("INSERT INTO login_attempts (ip, ts) VALUES (?, ?)").bind(key, Date.now()).run();
+  } catch (e) { console.error("limita de comenzi:", e?.message); } // nu blocăm comenzile reale dacă tabelul lipsește
+  return false;
+}
+
 export async function onRequestPost({ request, env }) {
   const emailReady = mailReady(env) && !!env.ORDER_TO;
   if (!emailReady && !env.DB) return json({ error: "Serviciul de comenzi nu este configurat încă." }, 503);
@@ -53,6 +70,7 @@ export async function onRequestPost({ request, env }) {
 
   let data;
   try { data = JSON.parse(raw); } catch { return json({ error: "Datele comenzii nu sunt valide." }, 400); }
+  if (data?.hp) return json({ error: "Comanda nu a putut fi trimisă." }, 400); // câmp capcană pentru roboți
   const customer = data?.customer;
   const items = data?.items;
   const str = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
@@ -85,6 +103,9 @@ export async function onRequestPost({ request, env }) {
   const expected = items.reduce((s, i) => s + i.quantity * Number(i.unitPrice), 0);
   if (!Number.isFinite(total) || total <= 0 || total > 1000000 || Math.round(total) !== Math.round(expected)) {
     return json({ error: "Totalul comenzii nu este valid." }, 400);
+  }
+  if (await tooManyOrders(env, request)) {
+    return json({ error: "Ai trimis mai multe comenzi într-un timp scurt. Încearcă din nou peste 15 minute sau scrie-ne." }, 429);
   }
   const payment = typeof data.payment === "string" ? data.payment.slice(0, 120) : "Nespecificată";
   const note = customer.note || "";

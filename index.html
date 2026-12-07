@@ -10,7 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ArtNode — Portrete din ață pe cuie">
 <meta property="og:description" content="Încarcă fotografia ta, vezi cum prinde contur fir cu fir și comandă tabloul gata făcut.">
-<meta property="og:image" content="/apple-touch-icon.png">
+<meta property="og:image" content="https://artnode.md/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://artnode.md/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -107,7 +111,7 @@ select,textarea,input:not([type=range],[type=color],[type=checkbox],[type=file])
 .block>h2,#generator h2.title{font-size:30px;text-align:center}#generator>.muted{text-align:center;margin-bottom:6px}
 .price{display:block;font-size:30px;color:var(--accent);margin:6px 0}
 .grid.product{max-width:760px;margin:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.product li{text-align:center;padding:26px}.product a.btn{margin-top:12px}
-footer{border-top:0;text-align:center;color:#4d3426}footer p{margin-top:6px}.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:6px}.legal a{color:inherit}.shipnote{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(166,61,69,.08);border:1px solid rgba(166,61,69,.25);font-size:13px;line-height:1.45}.shipnote a{color:var(--accent)}label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:400;line-height:1.4;margin-top:12px}label.agree input{position:static;opacity:1;width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--accent)}label.agree a{color:var(--accent)}
+footer{border-top:0;text-align:center;color:#4d3426}footer p{margin-top:6px}.tips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.tips figure{margin:0;text-align:center;font-size:12px;line-height:1.35;color:var(--muted)}.tips svg{display:block;width:76px;height:76px;margin:0 auto 5px;border-radius:50%;border:3px solid #4f8a4f}.tips .no svg{border-color:#a63d45}.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:6px}.legal a{color:inherit}.shipnote{margin-top:12px;padding:10px 12px;border-radius:8px;background:rgba(166,61,69,.08);border:1px solid rgba(166,61,69,.25);font-size:13px;line-height:1.45}.shipnote a{color:var(--accent)}label.agree{display:flex;gap:8px;align-items:flex-start;font-weight:400;line-height:1.4;margin-top:12px}label.agree input{position:static;opacity:1;width:18px;height:18px;flex:none;margin:1px 0 0;accent-color:var(--accent)}label.agree a{color:var(--accent)}
 /* coș */
 .cartbtn{padding:9px 16px;display:flex;gap:8px;align-items:center}
 #count{background:#fff8ee;color:var(--accent);border-radius:999px;min-width:22px;padding:0 6px;line-height:22px}
@@ -149,6 +153,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <div class="col">
 <section>
 <label class="file">Încarcă fotografia<input id="file" type="file" accept="image/*"></label>
+<div class="tips"><figure class="ok"><svg viewBox="0 0 80 80" role="img" aria-label="Fotografie potrivită: fața de aproape, fundal simplu"><rect width="80" height="80" fill="#f4e7d4"/><path d="M12 80q6-20 28-20t28 20Z" fill="#8e2f3c"/><ellipse cx="40" cy="38" rx="20.8" ry="26" fill="#e9c4a3"/><path d="M19.2 34.1Q21.8 5.5 40 9.4T60.8 34.1Q40 15.9 19.2 34.1Z" fill="#6b4330"/><circle cx="32.2" cy="38" r="2.34" fill="#3b2418"/><circle cx="47.8" cy="38" r="2.34" fill="#3b2418"/><path d="M32.2 49.7q7.8 5.72 15.6 0" stroke="#8e2f3c" stroke-width="2.6" fill="none"/></svg><figcaption>✓ Fața de aproape, lumină uniformă, fundal simplu</figcaption></figure><figure class="no"><svg viewBox="0 0 80 80" role="img" aria-label="Fotografie nepotrivită: fețe mici și fundal încărcat"><rect width="80" height="80" fill="#9a8a74"/><path d="M0 22h80M0 46h80M18 0v80M57 0v80" stroke="#5f5242" stroke-width="5"/><circle cx="66" cy="14" r="10" fill="#c9b27a"/><rect x="5" y="52" width="70" height="28" fill="#4d5a4a"/><ellipse cx="18" cy="52" rx="7.2" ry="9" fill="#e9c4a3"/><path d="M10.8 50.65Q11.7 40.75 18 42.1T25.2 50.65Q18 44.35 10.8 50.65Z" fill="#6b4330"/><circle cx="15.3" cy="52" r="0.81" fill="#3b2418"/><circle cx="20.7" cy="52" r="0.81" fill="#3b2418"/><path d="M15.3 56.05q2.7 1.98 5.4 0" stroke="#8e2f3c" stroke-width="0.9" fill="none"/><ellipse cx="40" cy="47" rx="7.2" ry="9" fill="#e9c4a3"/><path d="M32.8 45.65Q33.7 35.75 40 37.1T47.2 45.65Q40 39.35 32.8 45.65Z" fill="#6b4330"/><circle cx="37.3" cy="47" r="0.81" fill="#3b2418"/><circle cx="42.7" cy="47" r="0.81" fill="#3b2418"/><path d="M37.3 51.05q2.7 1.98 5.4 0" stroke="#8e2f3c" stroke-width="0.9" fill="none"/><ellipse cx="62" cy="54" rx="7.2" ry="9" fill="#e9c4a3"/><path d="M54.8 52.65Q55.7 42.75 62 44.1T69.2 52.65Q62 46.35 54.8 52.65Z" fill="#6b4330"/><circle cx="59.3" cy="54" r="0.81" fill="#3b2418"/><circle cx="64.7" cy="54" r="0.81" fill="#3b2418"/><path d="M59.3 58.05q2.7 1.98 5.4 0" stroke="#8e2f3c" stroke-width="0.9" fill="none"/></svg><figcaption>✕ Fețe mici, grupuri, fundal încărcat sau umbre puternice</figcaption></figure></div>
 <canvas id="crop" width="520" height="520" aria-label="Încadrare: trage pentru a muta"></canvas>
 <p class="muted" id="hint">Imagine de exemplu. Trage pentru a muta fața în centru.</p>
 <label for="zoom">Mărire</label><input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
@@ -194,7 +199,7 @@ a.btn{background-image:linear-gradient(100deg,transparent 20%,#fff5 50%,transpar
 <dialog id="cart" aria-label="Coșul de cumpărături"><div class="drawer">
 <div class="top"><h2>Coșul tău</h2><button class="alt" id="closeCart">Închide</button></div>
 <div id="items" style="display:flex;flex-direction:column;gap:10px"></div><div id="total"></div>
-<form id="checkout"><label for="cName">Nume</label><input id="cName" required autocomplete="name">
+<form id="checkout"><input id="cWeb" name="an_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label for="cName">Nume</label><input id="cName" required autocomplete="name">
 <label for="cPhone">Telefon</label><input id="cPhone" type="tel" required autocomplete="tel">
 <label for="cEmail">Email</label><input id="cEmail" type="email" required autocomplete="email" placeholder="nume@exemplu.com"><p class="muted">Pe acest email primești confirmarea și starea comenzii.</p>
 <div class="shipnote"><b>Livrare prin curier Nova Poshta</b><span id="shipCost"></span>. Vrei altă metodă de livrare (de exemplu ridicare personală)? Scrie-o la „Observații” și o stabilim la confirmare. <a href="/livrare.html" target="_blank">Detalii</a></div>
@@ -385,7 +390,7 @@ const original=submit.textContent;submit.disabled=true;submit.textContent='Se tr
 $('done').hidden=false;$('orderStatus').textContent='Comanda se trimite. Te rugăm să nu închizi pagina.';$('send').replaceChildren();$('payInfo').textContent='';
 const payload={
   customer:{name:$('cName').value.trim(),phone:$('cPhone').value.trim(),email:$('cEmail').value.trim(),address:$('cAddr').value.trim(),note:$('cNote').value.trim()},
-  payment:$('cPayment').value,acceptTerms:$('cTerms').checked,
+  payment:$('cPayment').value,acceptTerms:$('cTerms').checked,hp:$('cWeb').value,
   items:cart.map(i=>({image:i.img,summary:i.summary,guide:i.guide||'',mono:i.mono,quantity:i.qty,unitPrice:unit(i)})),
   total:cart.reduce((sum,i)=>sum+i.qty*unit(i),0)
 };
