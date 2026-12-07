@@ -48,7 +48,7 @@ NOTE
    [[d1_databases]] binding="DB" database_name="artnode-db" database_id="<ID-ul bazei>")
 3. Variabile noi (Settings -> Variables and Secrets, tip Secret): ADMIN_PASSWORD = o parolă lungă (minim 8 caractere, recomandat 16+).
    Opțional: SESSION_SECRET = un text lung aleatoriu.
-4. Redeploy. Panoul este la https://artnode.shop/admin
+4. Redeploy. Panoul este la https://artnode.md/admin
 5. Fiecare comandă ajunge pe email cu imaginea ȘI fișierul artnode-<ID>-pasi-N.txt, și se salvează în admin (status, plătit/neplătit).
 6. MIA: completează miaTelefon / miaIban / miaBeneficiar în config.js. Clientul vede suma și referința comenzii după ce trimite comanda;
    tu marchezi „Plătită” în admin după ce vezi banii. Pentru plată automată, vezi explicațiile (maib e-commerce MIA).
@@ -58,7 +58,7 @@ NOTE
    (adaugă coloana email și tabelul galerie). Pentru o bază nouă folosești schema.sql.
 2. Clienții introduc emailul în formular; primesc confirmare la comandă și un email la fiecare schimbare de status din /admin
    (Confirmată, În lucru, Gata, Livrată, Anulată) și când marchezi „Plătită”. Poți debifa „Anunță clientul pe email” per acțiune.
-   Opțional, variabila REPLY_TO (ex: contact@artnode.shop) = adresa la care ajung răspunsurile clienților.
+   Opțional, variabila REPLY_TO (ex: contact@artnode.md) = adresa la care ajung răspunsurile clienților.
 3. Galerie: în /admin -> fila „Galerie” încarci fotografii; apar pe site în secțiunea „Galerie”.
 4. Generator: opțiunea „Ordine automată a culorilor” (implicit pornită) alege singură ordinea cea mai potrivită pentru fiecare poză,
    cu o singură schimbare între ațe.
