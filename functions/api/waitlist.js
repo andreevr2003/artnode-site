@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   if (Number(request.headers.get("content-length") || 0) > 4096) return json({ error: "Cerere prea mare." }, 413);
   let b;
   try { b = await request.json(); } catch { return json({ error: "Date invalide." }, 400); }
-  if (b?.hp) return json({ ok: true }); // capcană pentru roboți: nu salvăm, dar nici nu le spunem
+  if (b?.hp) { console.warn("waitlist: capcana pentru roboti completata, inscrierea NU s-a salvat"); return json({ ok: true }); } // nu salvăm, dar nici nu-i spunem robotului
   const email = typeof b?.email === "string" ? b.email.trim().toLowerCase() : "";
   const name = typeof b?.name === "string" ? b.name.trim().replace(/\s+/g, " ").slice(0, 100) : "";
   if (!isEmail(email)) return json({ error: "Introdu o adresă de email validă." }, 400);

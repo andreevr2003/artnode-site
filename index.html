@@ -161,12 +161,12 @@ html.asteptare #openCart,html.asteptare #add,html.asteptare #now,html.asteptare 
 <canvas id="art" width="760" height="760" aria-hidden="true"></canvas></div>
 <div id="lista" class="block wl" hidden><h2>Anunță-mă la lansare</h2>
 <p class="muted">Lasă numele și emailul. Îți scriem când deschidem comenzile, fără spam. Te poți dezabona oricând.</p>
-<form id="wlForm"><input id="wlHp" name="an_hp2" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<form id="wlForm"><input id="wlHp" name="an_hp2" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 <div class="two"><div><label for="wlName">Nume</label><input id="wlName" required maxlength="100" autocomplete="given-name"></div>
 <div><label for="wlEmail">Email</label><input id="wlEmail" type="email" required maxlength="254" autocomplete="email" inputmode="email"></div></div>
 <label class="consent"><input id="wlOk" type="checkbox" required><span>Sunt de acord să primesc pe email anunțul de lansare ArtNode. Detalii în <a href="/confidentialitate.html">politica de confidențialitate</a>.</span></label>
 <button id="wlBtn" type="submit">Anunță-mă</button><p id="wlErr" class="err" role="alert"></p></form>
-<div id="wlDone" class="wlok" hidden role="status"><b>Gata, ești pe listă!</b>Te anunțăm pe <span id="wlDoneMail"></span> când deschidem comenzile. Până atunci, <a href="#generator">încearcă generatorul</a> și salvează-ți portretul.</div>
+<div id="wlDone" class="wlok" hidden role="status"><b>Gata, ești pe listă!</b>Te anunțăm pe <span id="wlDoneMail"></span> când deschidem comenzile. Până atunci, <a href="#generator">încearcă generatorul</a> și salvează-ți portretul. <a href="#lista" id="wlAgain">Înscrie alt email</a></div>
 </div>
 <div id="generator" class="block"><h2 class="title">Vezi portretul tău</h2>
 <p class="muted">Poza rămâne pe dispozitivul tău. Previzualizarea este o simulare, iar tabloul real poate diferi puțin.</p>
@@ -453,11 +453,12 @@ if(/^\/asteptare\/?$/.test(location.pathname)){document.documentElement.classLis
   $('lista').hidden=false;$('wlNudge').hidden=false;$('savePng').classList.remove('alt');
   const qs=new URLSearchParams(location.search),ref=document.referrer;
   const src=(qs.get('src')||qs.get('utm_source')||(/tiktok/i.test(ref)?'tiktok':/instagram/i.test(ref)?'instagram':/facebook/i.test(ref)?'facebook':'direct')).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,30)||'direct';
-  try{if(localStorage.getItem('artnode-lista')){$('wlForm').hidden=true;$('wlDone').hidden=false;$('wlDone').querySelector('#wlDoneMail').textContent='emailul tău'}}catch(e){}
+  try{if(localStorage.getItem('artnode-lista')){$('wlForm').hidden=true;$('wlDone').hidden=false;$('wlDoneMail').textContent=localStorage.getItem('artnode-lista')==='1'?'emailul tău':localStorage.getItem('artnode-lista')}}catch(e){}
+  $('wlAgain').onclick=e=>{e.preventDefault();$('wlDone').hidden=true;$('wlForm').hidden=false;$('wlForm').reset();$('wlEmail').focus()};
   $('wlForm').onsubmit=async e=>{e.preventDefault();const b=$('wlBtn'),email=$('wlEmail').value.trim();b.disabled=true;b.textContent='Se trimite...';$('wlErr').textContent='';
     try{const r=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,name:$('wlName').value.trim(),consent:$('wlOk').checked,src,hp:$('wlHp').value})});
       const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Nu am putut salva înscrierea. Încearcă din nou.');
-      $('wlDoneMail').textContent=email;$('wlForm').hidden=true;$('wlDone').hidden=false;try{localStorage.setItem('artnode-lista','1')}catch(e){}
+      $('wlDoneMail').textContent=email;$('wlForm').hidden=true;$('wlDone').hidden=false;try{localStorage.setItem('artnode-lista',email)}catch(e){}
     }catch(err){$('wlErr').textContent=err.message}finally{b.disabled=false;b.textContent='Anunță-mă'}};
 }
 setPalette();
